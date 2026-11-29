@@ -79,6 +79,8 @@
 \graphicspath{{figures/}{../evidence/screenshots/}}
 \captionsetup{font=small,labelfont={bf,color=cManager},format=hang}
 \setlist{itemsep=2pt,topsep=4pt}
+\setcounter{secnumdepth}{1} % number sections only (0-4 = task numbers); subsections unnumbered
+\setcounter{tocdepth}{2}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
 \pagestyle{fancy}
@@ -229,7 +231,8 @@ The lab files in \code{siem-lab/} are unchanged, except for the \code{.env} edit
 \end{notebox}
 
 % ==================================================================
-\section{Task 0 --- Setup}
+\setcounter{section}{-1}% sections 0-4 mirror the task sheet numbering
+\section{Setup}
 % ==================================================================
 
 \textbf{What is asked.} Download \code{siem-lab.zip} and extract it to its own folder. The file
@@ -247,7 +250,7 @@ This gives the Mac's loopback interface the two extra addresses that \code{compo
 Our host runs Linux, where every \code{127.x.x.x} address already works, so this step was not needed.
 
 % ==================================================================
-\section{Task 1 --- Enroll the agents}
+\section{Enroll the agents}
 % ==================================================================
 
 \textbf{What is asked.} Start the four containers, confirm that no agents are enrolled yet, point the
@@ -358,7 +361,7 @@ agent \code{001} = web-server and agent \code{002} = client-workstation, both \e
 \end{resultbox}
 
 % ==================================================================
-\section{Task 2 --- Configure log collection and file monitoring}
+\section{Configure log collection and file monitoring}
 % ==================================================================
 
 \textbf{What is asked.} So far the agents are alive and talking to the server, but by default they only send
@@ -450,7 +453,7 @@ The web-server agent now ships \code{/var/log/auth.log}, and the client-workstat
 \end{resultbox}
 
 % ==================================================================
-\section{Task 3 --- Study and adjust the rules on the Wazuh server}
+\section{Study and adjust the rules on the Wazuh server}
 % ==================================================================
 
 \textbf{What is asked.} Now that the agents send the right logs, the server applies its rules to detect attack
@@ -584,7 +587,7 @@ The two edited lines in \code{/var/ossec/etc/rules/local\_rules.xml} (all other 
 \end{resultbox}
 
 % ==================================================================
-\section{Task 4 --- Run the attacks, watch the alerts}
+\section{Run the attacks, watch the alerts}
 % ==================================================================
 
 \textbf{What is asked.} Launch the three attacks and watch the alert feed. The official Wazuh dashboard is not
@@ -818,7 +821,8 @@ That is why the \emph{file} column is empty. The full paths are in \code{alerts.
 \end{resultbox}
 
 % ==================================================================
-\section{Wrap-up}
+\section*{Wrap-up}
+\addcontentsline{toc}{section}{Wrap-up}
 % ==================================================================
 
 Exit all four lab shells, then destroy the containers as below. Otherwise they will restart on every system reboot.
@@ -835,7 +839,8 @@ docker compose down
 \end{figure}
 
 % ==================================================================
-\section{Deliverable: detecting data exfiltration}
+\section*{Deliverable: detecting data exfiltration}
+\addcontentsline{toc}{section}{Deliverable: detecting data exfiltration}
 % ==================================================================
 
 \textbf{Question.} We now want to detect another kind of attack: \term{data exfiltration} over the network
