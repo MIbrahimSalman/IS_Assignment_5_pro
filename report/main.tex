@@ -132,15 +132,15 @@
 \addcontentsline{toc}{section}{Overview of the lab}
 % ==================================================================
 
-We are given a mini network of four machines. Each machine is a Docker container
-(\term{container}: a lightweight, isolated mini-computer that runs on the host).
-Figure~\ref{fig:topology} shows how they are connected.
+In this lab we get a small network of four machines. Each machine is a Docker \term{container}.
+A container is like a small, separate computer that runs inside your own computer.
+Figure~\ref{fig:topology} shows how the four machines are connected.
 
 \begin{itemize}
-  \item \textbf{client-workstation} --- emulates a user PC with sensitive files.
-  \item \textbf{web-server} --- hosts the Juice Shop web application.
-  \item \textbf{attacker} --- the machine we launch attacks from.
-  \item \textbf{wazuh-manager} --- the Wazuh SIEM server.
+  \item \textbf{client-workstation} --- acts like a normal user's PC. It has some secret files on it.
+  \item \textbf{web-server} --- runs a shopping website called Juice Shop.
+  \item \textbf{attacker} --- the machine we attack from.
+  \item \textbf{wazuh-manager} --- the security server (the SIEM) that watches the other machines.
 \end{itemize}
 
 \begin{figure}[H]
@@ -170,64 +170,67 @@ Figure~\ref{fig:topology} shows how they are connected.
           label={[font=\small\itshape,text=cNeutral,anchor=south east]south east:Demo network}] {};
   \end{scope}
 \end{tikzpicture}
-\caption{The four lab containers share one Docker network. Both monitored machines (blue) send
-logs to the SIEM (dashed green); the attacker (wine) targets the web-server, and the ransomware
-runs inside the client-workstation itself. Redrawn from the diagram in the task sheet.}
+\caption{The four machines are on one shared network. The two blue machines send their logs to the security
+server (green dashed lines). The attacker (dark red) attacks the web-server. The ransomware runs on the
+client-workstation itself. This is a redrawn copy of the picture in the task sheet.}
 \label{fig:topology}
 \end{figure}
 
-\begin{defbox}[Key terms used in this report]
+\begin{defbox}[Words used in this report]
 \begin{description}[leftmargin=0pt,style=unboxed,itemsep=1pt]
+  \item[Log] a file where a program writes down what it did, line by line.
   \item[SIEM] (Security Information and Event Management): a server that collects logs from many machines,
-    normalises them, correlates them and raises alerts.
-  \item[Wazuh] a state-of-the-art, open-source SIEM. It collects logs from as many machines as you configure.
-  \item[Agent] (\code{wazuh-agent}): a small program on each monitored machine. It must first be
-    \term{enrolled} (registered with the server) and then configured with the kind of log data it should capture.
-    In our setup the web-server and client-workstation have the agent pre-installed but \emph{not configured}.
-  \item[wazuh-manager] the one server component we run. A full Wazuh server needs very heavy-duty hardware, so the
-    lab uses a stripped-down version with only this component: it collects the logs, normalises and correlates
-    them and fires alerts. It does \emph{not} include the official GUI dashboard.
-  \item[Rule] a pattern on the manager that turns a log line into an alert. Each rule has an \textbf{id} and a
-    \textbf{level} (0--15; higher = more serious).
-  \item[Correlation rule] a rule that fires only when \emph{many} matching events arrive within a time window.
-  \item[FIM] (File Integrity Monitoring, called \code{syscheck} in Wazuh): watches files and reports when they are added, changed or deleted.
+    puts them in one common format, links related events together, and raises alerts.
+  \item[Wazuh] a well-known, free SIEM. It can collect logs from as many machines as you set up.
+  \item[Agent] (\code{wazuh-agent}): a small program on each machine we want to watch. First it must be
+    \term{enrolled} (registered with the server). Then we tell it which logs to send.
+    In this lab the web-server and client-workstation already have the agent installed, but it is \emph{not set up yet}.
+  \item[wazuh-manager] the only server part we run. A full Wazuh server needs a very powerful computer, so the lab uses
+    a cut-down version with just this part. It collects the logs, makes sense of them and raises alerts.
+    It does \emph{not} have the official Wazuh website (dashboard).
+  \item[Rule] a pattern on the server that turns a log line into an alert. Each rule has an \textbf{ID number} and a
+    \textbf{level} from 0 to 15. A higher level means a more serious alert.
+  \item[Correlation rule] a rule that only fires when \emph{many} matching events happen within a short time.
+  \item[FIM] (File Integrity Monitoring, called \code{syscheck} in Wazuh): watches files and reports when one is added,
+    changed or deleted.
 \end{description}
 \end{defbox}
 
 \needspace{8\baselineskip}
-\paragraph{Attacks we test.}
+\paragraph{The three attacks we test.}
 \begin{enumerate}[label=\textbf{\Alph*.}]
-  \item \textbf{SSH brute force.} The attacker node tries to SSH into the web-server using a
-    \term{brute-force attack} (trying many passwords until one works). In case you are not aware,
-    \term{SSH} is a remote-login application that allows a user to connect to a remote machine and manage it
-    as if it were locally accessible.
-  \item \textbf{SQL injection.} The attacker node tries to launch \term{SQL injection} (sneaking database commands
-    into an input field) on a search box in the Juice Shop web application.
-  \item \textbf{Ransomware.} A \term{ransomware} (malware that encrypts your files and demands payment) operating on the
-    client machine becomes active and starts encrypting files at the path
+  \item \textbf{SSH brute force.} The attacker tries to log in to the web-server with SSH by guessing many
+    passwords, one after another. This is called a \term{brute-force attack}. \term{SSH} is a program that lets you log in to
+    another computer over the network and control it as if you were sitting in front of it.
+  \item \textbf{SQL injection.} The attacker types database commands into the search box of the Juice Shop website,
+    hoping the website runs them. This is called \term{SQL injection}.
+  \item \textbf{Ransomware.} \term{Ransomware} is harmful software that locks (encrypts) your files and asks for money
+    to unlock them. Here, a fake ransomware on the client-workstation wakes up and starts locking the files in
     \code{/home/student/Documents/sensitive-files}.
 \end{enumerate}
 
-\begin{notebox}[How this run was carried out]
-The task assumes Docker Desktop on a laptop. This run used a Linux Docker host. Four points differ from the task sheet:
+\begin{notebox}[How I ran the lab]
+The task expects Docker Desktop on a laptop. I ran it on a Linux computer instead. Four things were done differently:
 \begin{itemize}
-  \item The four ``terminal windows'' are the same root shells, opened with
-    \code{docker compose exec -T <service> bash -c '...'}, so every command and its output could be saved to a file.
-  \item Each ``terminal screenshot'' is the saved output of that command, drawn as an image.
-    Nothing in the output was changed. Where long output was shortened, the image says
+  \item \textbf{The four terminal windows.} I used the same root shells inside the same containers, but opened them with
+    \code{docker compose exec -T <service> bash -c '...'}. This way every command and its output could be saved to a file.
+  \item \textbf{Terminal pictures.} Each terminal picture in this report is the saved output of a real command, drawn as
+    an image. Nothing in the output was changed. Where long output was cut short, the picture says
     \textit{[\dots\ N lines omitted \dots]}.
-  \item The Juice Shop screenshot and the live alert-viewer screenshots were taken with a headless Chromium browser at
-    the URLs the task gives. The live viewer pages were 1500\,px wide, which prints unreadably small. So the viewer
-    figures in Task~4 were redrawn with the lab's own \code{alert\_viewer.py}, from the archived alerts of each attack,
-    at a narrow width. The rows are identical; the live screenshots are kept in \code{evidence/screenshots/}.
-  \item Two problems came from the build host itself, not from the lab:
+  \item \textbf{Browser pictures.} The Juice Shop picture and the live alert-viewer pictures were taken with a browser
+    that runs without a screen, at the web addresses the task gives. The live alert-viewer pages were 1500\,px wide,
+    which is far too small to read when printed. So for Task~4 I redrew the alert viewer with the lab's own program
+    (\code{alert\_viewer.py}), using the saved alerts from each attack, at a narrower width. The rows are exactly the same.
+    The original live pictures are kept in \code{evidence/screenshots/}.
+  \item \textbf{Two problems with my computer (not with the lab):}
   \begin{itemize}
-    \item The images were built through an HTTPS proxy. Its certificate had to be trusted, but only in a scratch copy of the build files.
-    \item That host has no IPv6. So the \code{listen [::]:80} line of nginx was commented out inside the running web-server container
-    (Appendix~\ref{app:evidence}).
+    \item My computer reaches the internet through a security proxy. Its certificate had to be trusted while building
+      the containers. I did this only in a temporary copy of the build files.
+    \item My computer has no IPv6. So I turned off nginx's \code{listen [::]:80} line inside the running web-server
+      container (see Appendix~\ref{app:evidence}).
   \end{itemize}
 \end{itemize}
-The lab files in \code{siem-lab/} are unchanged, except for the \code{.env} edit that Task~1 asks for.
+The lab files in \code{siem-lab/} are unchanged, except for the \code{.env} change that Task~1 asks for.
 \end{notebox}
 
 % ==================================================================
@@ -235,45 +238,45 @@ The lab files in \code{siem-lab/} are unchanged, except for the \code{.env} edit
 \section{Setup}
 % ==================================================================
 
-\textbf{What is asked.} Download \code{siem-lab.zip} and extract it to its own folder. The file
-\code{compose.yaml} contains the recipe for setting up the four containers shown in Figure~\ref{fig:topology}.
+\textbf{What the task asks.} Download \code{siem-lab.zip} and unzip it into its own folder. The file
+\code{compose.yaml} is the recipe that builds the four containers shown in Figure~\ref{fig:topology}.
 
-\textbf{Working.} The lab folder is \code{siem-lab/} in the repository. It holds \code{compose.yaml},
-the \code{.env} file and one build folder per container: \code{attacker/}, \code{client-workstation/},
+\textbf{What I did.} The lab folder is \code{siem-lab/} in the repository. Inside it are \code{compose.yaml},
+the \code{.env} file, and one folder for each container: \code{attacker/}, \code{client-workstation/},
 \code{web-server/} and \code{wazuh-manager/}.
 
-\textbf{Only for macOS users.} Before going further, run the following command in a terminal:
+\textbf{Only for Mac users.} Before going on, run this command in a terminal:
 \begin{lstlisting}
 sudo ifconfig lo0 alias 127.0.0.20 up && sudo ifconfig lo0 alias 127.0.0.21 up
 \end{lstlisting}
-This gives the Mac's loopback interface the two extra addresses that \code{compose.yaml} binds to.
-Our host runs Linux, where every \code{127.x.x.x} address already works, so this step was not needed.
+This gives the Mac two extra local addresses that \code{compose.yaml} needs.
+I used Linux, where these addresses already work, so I did not need this step.
 
 % ==================================================================
 \section{Enroll the agents}
 % ==================================================================
 
-\textbf{What is asked.} Start the four containers, confirm that no agents are enrolled yet, point the
-agents at the manager through the \code{.env} file, and check that both agents become \emph{Active}.
+\textbf{What the task asks.} Start the four containers. Check that no agents are registered yet. Tell the agents
+where the server is (using the \code{.env} file). Then check that both agents show as \emph{Active}.
 
-\subsection*{Step 1 --- start the stack}
-Open a terminal where you unzipped the lab file and run:
+\subsection*{Step 1 --- start the containers}
+Open a terminal in the folder where you unzipped the lab, and run:
 \begin{lstlisting}
 docker compose up -d
 \end{lstlisting}
-This launches all four containers. Be patient: the first time, building the container images takes a while.
+This starts all four containers. Be patient: the first time, building them takes a while.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t1_compose_up.png}
-  \caption{\code{docker compose up -d} creates the network and starts all four containers; \code{docker compose ps}
-  shows them \emph{Up}, with the manager on 127.0.0.20 and the web-server on 127.0.0.21.}
+  \caption{\code{docker compose up -d} creates the network and starts all four containers. \code{docker compose ps}
+  shows they are all \emph{Up}. The server is on 127.0.0.20 and the web-server is on 127.0.0.21.}
   \label{fig:t1up}
 \end{figure}
 
-\subsection*{Step 2 --- confirm no agents are enrolled}
-Initially the agents do not know where to send their log data. The command below lists the agents
-currently enrolled in the manager. You should see no active agents, apart from the server monitoring itself.
+\subsection*{Step 2 --- check that no agents are registered}
+At first, the agents do not know where to send their logs. The command below lists the agents the server knows
+about. You should see no active agents, only the server watching itself.
 \begin{lstlisting}
 docker exec wazuh-manager /var/ossec/bin/agent_control -l
 \end{lstlisting}
@@ -281,18 +284,18 @@ docker exec wazuh-manager /var/ossec/bin/agent_control -l
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t1_agents_before.png}
-  \caption{Before the \code{.env} edit only agent \code{000} (the server itself) exists, as the task predicts.}
+  \caption{Before changing \code{.env}, only agent \code{000} (the server itself) is listed. This is what the task said would happen.}
   \label{fig:t1before}
 \end{figure}
 
-\subsection*{Step 3 --- point the agents at the manager}
-The agents are designed to self-enroll at startup using the \code{WAZUH\_MANAGER} environment variable,
-which should point to the manager. Edit the \code{.env} file as below:
+\subsection*{Step 3 --- tell the agents where the server is}
+The agents are built to register themselves when they start, using a setting called \code{WAZUH\_MANAGER}.
+This setting must point to the server. Change the \code{.env} file like this:
 \begin{lstlisting}
 WAZUH_MANAGER=wazuh-manager
 \end{lstlisting}
-Use the container name instead of an IP; Docker converts the name to an IP for us.
-Now recreate the two agent containers so they pick up this variable:
+We use the container's name instead of an IP address. Docker turns the name into the right IP for us.
+Now rebuild the two agent containers so they read the new setting:
 \begin{lstlisting}
 docker compose up -d
 \end{lstlisting}
@@ -300,36 +303,37 @@ docker compose up -d
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t1_env_recreate.png}
-  \caption{After the \code{.env} edit, \code{docker compose up -d} recreates only the two agent containers
-  (web-server and client-workstation); the manager and attacker keep running.}
+  \caption{After the \code{.env} change, \code{docker compose up -d} rebuilds only the two agent containers
+  (web-server and client-workstation). The server and the attacker keep running.}
   \label{fig:t1env}
 \end{figure}
 
-\subsection*{Step 4 --- re-check the agent list}
-Wait about 30 seconds, then check again on the manager:
+\subsection*{Step 4 --- check the agent list again}
+Wait about 30 seconds, then check the server again:
 \begin{lstlisting}
 docker exec wazuh-manager /var/ossec/bin/agent-control -l
 \end{lstlisting}
-Both agents should be listed and \emph{Active}.
+Both agents should now be listed as \emph{Active}.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t1_agents_after.png}
-  \caption{The command as typed in the task (\code{agent-control}, with a hyphen) fails; with the correct
-  name \code{agent\_control} both agents, \code{001} and \code{002}, are listed as \emph{Active}.}
+  \caption{The command exactly as written in the task (\code{agent-control}, with a dash) fails. With the correct
+  name, \code{agent\_control}, both agents (\code{001} and \code{002}) are listed as \emph{Active}.}
   \label{fig:t1after}
 \end{figure}
 
-\begin{findbox}[Finding --- typo in the task command]
-\code{/var/ossec/bin/agent-control} does not exist (``no such file or directory'').
-The binary is \code{agent\_control} with an \emph{underscore}, as in Step~2.
+\begin{findbox}[Problem found --- a typo in the task command]
+\code{/var/ossec/bin/agent-control} does not exist. The computer says ``no such file or directory''.
+The correct name is \code{agent\_control}, with an \emph{underscore}, just like in Step~2.
 \end{findbox}
 
-Agents are named after their container's hostname. We use this mapping for the rest of the report:
+Each agent is named after its container's computer name (hostname). This table shows which agent is which
+machine. We use it in the rest of the report.
 
 \begin{table}[H]
 \centering\small
-\caption{Agent IDs and the machines they belong to (from \code{agent\_control -l} and \code{hostname}).}
+\caption{Agent numbers and the machines they belong to (from \code{agent\_control -l} and \code{hostname}).}
 \label{tab:agents}
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -343,48 +347,48 @@ Agent ID & Agent name (hostname) & Container & Status \\
 \end{table}
 
 \needspace{9\baselineskip}
-\subsection*{Step 5 --- open one shell per container}
-Open four terminal windows, one per container, and run one of these commands in each:
+\subsection*{Step 5 --- open one terminal for each container}
+Open four terminal windows, one for each container. In each window, run one of these commands:
 \begin{lstlisting}
 docker compose exec wazuh-manager bash
 docker compose exec web-server bash
 docker compose exec client-workstation bash
 docker compose exec attacker bash
 \end{lstlisting}
-Each command drops you into a root shell inside that container. Keep the four terminal windows open for the
-rest of the lab. In the figures below, the shell prompt (for example \code{root@web-server:/\#}) shows which
-container each command ran in.
+Each command opens a root (administrator) terminal inside that container. Keep all four windows open until the end of
+the lab. In the pictures below, the start of each command line (for example \code{root@web-server:/\#}) tells you which
+container the command ran in.
 
 \begin{resultbox}[Answer --- Task 1]
-Both agents enrolled automatically once \code{WAZUH\_MANAGER=wazuh-manager} was set:
-agent \code{001} = web-server and agent \code{002} = client-workstation, both \emph{Active} (Figure~\ref{fig:t1after}).
+As soon as \code{WAZUH\_MANAGER=wazuh-manager} was set, both agents registered by themselves.
+Agent \code{001} is the web-server and agent \code{002} is the client-workstation. Both are \emph{Active} (Figure~\ref{fig:t1after}).
 \end{resultbox}
 
 % ==================================================================
 \section{Configure log collection and file monitoring}
 % ==================================================================
 
-\textbf{What is asked.} So far the agents are alive and talking to the server, but by default they only send
-minimal logs. We configure them one by one.
+\textbf{What the task asks.} The agents are now running and talking to the server. But by default they send only a
+few logs. We now set up each agent to send the logs we need.
 
 \subsection{Web-server agent}
-The default config already collects the web server's access and error logs; these are enough to detect SQLi.
-For SSH brute forcing we also need the authentication log of the SSH daemon (\code{sshd}, the background
-program that accepts SSH logins).
+The default settings already send the website's access and error logs. These are enough to catch SQL injection.
+To catch SSH password guessing, we also need the SSH login log. This log is written by \code{sshd}, the background
+program that handles SSH logins.
 
 \begin{enumerate}
-  \item In the web-server terminal, open the agent's config file:
+  \item In the web-server terminal, open the agent's settings file:
 \begin{lstlisting}
 nano /var/ossec/etc/ossec.conf
 \end{lstlisting}
-  \item Add the following block just before the last closing \code{</ossec\_config>} tag (the file has several sections):
+  \item Add this block just before the last \code{</ossec\_config>} line. (The file has several sections.)
 \begin{lstlisting}[style=xml]
 <localfile>
   <log_format>syslog</log_format>
   <location>/var/log/auth.log</location>
 </localfile>
 \end{lstlisting}
-  \item Restart the agent to apply the configuration:
+  \item Restart the agent so it uses the new settings:
 \begin{lstlisting}
 /var/ossec/bin/wazuh-control restart
 \end{lstlisting}
@@ -393,14 +397,14 @@ nano /var/ossec/etc/ossec.conf
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t2_webserver.png}
-  \caption{The new \code{<localfile>} block sits just before the last \code{</ossec\_config>}. After the restart the
-  agent's log says \emph{Analyzing file: '/var/log/auth.log'}, so SSH logins are now collected.}
+  \caption{The new \code{<localfile>} block is just before the last \code{</ossec\_config>}. After the restart, the
+  agent's log says \emph{Analyzing file: '/var/log/auth.log'}. So SSH logins are now being sent to the server.}
   \label{fig:t2web}
 \end{figure}
 
 \subsection{Client-workstation agent}
 \begin{enumerate}
-  \item In the client-workstation terminal, open the config:
+  \item In the client-workstation terminal, open the settings file:
 \begin{lstlisting}
 nano /var/ossec/etc/ossec.conf
 \end{lstlisting}
@@ -410,9 +414,10 @@ nano /var/ossec/etc/ossec.conf
   /home/student/Documents/sensitive-files
 </directories>
 \end{lstlisting}
-  \code{realtime="yes"} reports a change the moment it happens (instead of at the next scheduled scan, every 12~hours here);
-  \code{check\_all="yes"} checks size, owner, permissions, timestamps and hashes.
-  \item Restart this agent as well:
+  \code{realtime="yes"} means: report a change the moment it happens, instead of waiting for the next full scan
+  (here, every 12~hours). \code{check\_all="yes"} means: check everything about each file --- size, owner,
+  permissions, dates and its fingerprint (hash).
+  \item Restart this agent too:
 \begin{lstlisting}
 /var/ossec/bin/wazuh-control restart
 \end{lstlisting}
@@ -421,44 +426,45 @@ nano /var/ossec/etc/ossec.conf
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t2_client.png}
-  \caption{The block from the task inside \code{<syscheck>}, and the agent restart. The agent log already hints
-  at a problem: the directory it registered contains a line break and spaces around the path.}
+  \caption{The block from the task inside \code{<syscheck>}, and the agent restart. The agent's log already shows
+  a problem: the folder name it saved has a line break and spaces around it.}
   \label{fig:t2client}
 \end{figure}
 
-\begin{findbox}[Finding --- the multi-line \code{<directories>} block does not work on Wazuh 4.14.10]
-With the path on its own indented line, the agent took the newline and spaces \emph{as part of the path}.
-Its log reads \code{Directory set for real time monitoring: '\textbackslash n~~~~~~/home/student/...\textbackslash n'}.
-No such folder exists, so test files created in the folder produced \emph{no} FIM alerts.
+\begin{findbox}[Problem found --- the block written over several lines does not work on Wazuh 4.14.10]
+The task puts the folder path on its own line. The agent then treated the line break and spaces \emph{as part of the
+folder name}. Its log says \code{Directory set for real time monitoring: '\textbackslash n~~~~~~/home/student/...\textbackslash n'}.
+No folder has that name, so changing files in the real folder gave \emph{no} file alerts.
 
-\textbf{Fix:} write the same element on one line, then restart the agent:
+\textbf{Fix:} write the same block on one line, then restart the agent:
 \begin{lstlisting}[style=xml]
 <directories realtime="yes" check_all="yes">/home/student/Documents/sensitive-files</directories>
 \end{lstlisting}
-After this, the log shows the clean path, and deleting the test files raised rule \rid{553} ``File deleted''
-in \emph{realtime} mode (Figure~\ref{fig:t2fix}).
+After this, the log shows the correct folder name. Deleting test files then raised rule \rid{553} ``File deleted''
+straight away, in \emph{realtime} mode (Figure~\ref{fig:t2fix}).
 \end{findbox}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t2_fim_fix.png}
-  \caption{Troubleshooting. With the multi-line form the manager had 0 FIM alerts. After the
-  one-line fix, the folder is registered correctly and realtime \rid{553} alerts arrive.}
+  \caption{Finding and fixing the problem. With the block over several lines, the server had 0 file alerts. After
+  putting it on one line, the folder is saved correctly and \rid{553} alerts arrive straight away.}
   \label{fig:t2fix}
 \end{figure}
 
 \begin{resultbox}[Answer --- Task 2]
-The web-server agent now ships \code{/var/log/auth.log}, and the client-workstation agent watches
-\code{sensitive-files} in real time. The client config needed a one-line \code{<directories>} element to work.
+The web-server agent now sends \code{/var/log/auth.log} to the server. The client-workstation agent now watches
+\code{sensitive-files} and reports changes straight away. On the client, the \code{<directories>} block had to be
+written on one line to work.
 \end{resultbox}
 
 % ==================================================================
 \section{Study and adjust the rules on the Wazuh server}
 % ==================================================================
 
-\textbf{What is asked.} Now that the agents send the right logs, the server applies its rules to detect attack
-patterns. The default rules work unmodified for the SSH brute force and SQLi attacks. For ransomware detection,
-however, our own rule must be added. We read it and tune it if needed.
+\textbf{What the task asks.} The agents now send the right logs. The server checks them against its rules to spot
+attacks. The built-in rules already work for SSH password guessing and SQL injection. For ransomware, we need our own
+rule. We read that rule and change it if needed.
 
 In the wazuh-manager terminal, open the rules file:
 \begin{lstlisting}
@@ -468,16 +474,18 @@ nano /var/ossec/etc/rules/local_rules.xml
 \subsection{What the rules say}
 Read the comments in the file. In short:
 \begin{itemize}
-  \item \code{syscheck} emits one alert per changed file: \rid{550} = modified, \rid{553} = deleted, \rid{554} = added.
-  \item Rule \rid{100100} correlates a burst of file-added events:
+  \item \code{syscheck} (the file watcher) makes one alert for each changed file: \rid{550} = changed,
+    \rid{553} = deleted, \rid{554} = added.
+  \item Rule \rid{100100} looks for a burst of ``file added'' events:
   \begin{itemize}
-    \item \code{frequency=10} $\rightarrow$ fires once \emph{more than} 10 matching events arrive (i.e.\ the 11th event triggers it);
-    \item \code{timeframe=60} $\rightarrow$ the events must arrive within 60 seconds of each other.
+    \item \code{frequency=10} $\rightarrow$ it fires when \emph{more than} 10 matching events arrive (so the 11th event sets it off);
+    \item \code{timeframe=60} $\rightarrow$ all these events must happen within 60 seconds.
   \end{itemize}
-  \item Rule \rid{100101} is the same idea but also matches the ransomware's \code{.locked} file extension.
+  \item Rule \rid{100101} is the same idea, but it only counts files whose names contain \code{.locked}
+    (the ending the ransomware gives to locked files).
 \end{itemize}
 
-\begin{lstlisting}[style=xml,caption={Original \code{local\_rules.xml} rules (comment header shortened; full file in \code{siem-lab/wazuh-manager/ransomware\_rule.xml}).},captionpos=b]
+\begin{lstlisting}[style=xml,caption={The original rules in \code{local\_rules.xml} (top comment made shorter; the full file is \code{siem-lab/wazuh-manager/ransomware\_rule.xml}).},captionpos=b]
 <group name="ransomware,syscheck,">
   <!-- Primary rule: correlated burst of syscheck file-add events -->
   <rule id="100100" level="12" frequency="10" timeframe="60">
@@ -496,39 +504,41 @@ Read the comments in the file. In short:
 </group>
 \end{lstlisting}
 
-\code{if\_matched\_sid 554} means ``count earlier events that matched rule 554''. \code{T1486} is the MITRE
-ATT\&CK technique ``Data Encrypted for Impact''. The task notes that we might need to adjust the two parameters
-(\code{frequency} and/or \code{timeframe}). The rule should be strict enough to ignore background noise but
-still catch the detonation run in Task~4. If you edit the file, restart the manager (it takes about 30 seconds):
+\code{if\_matched\_sid 554} means ``count the earlier events that matched rule 554'' (file added).
+\code{T1486} is the code for ``Data Encrypted for Impact'' in MITRE ATT\&CK, a well-known list of attack methods.
+
+The task says we may need to change the two numbers, \code{frequency} and/or \code{timeframe}. The rule should be
+strict enough to ignore normal everyday activity (``background noise''), but still catch the ransomware we run in
+Task~4. If you change the file, restart the server (it takes about 30 seconds):
 \begin{lstlisting}
 /var/ossec/bin/wazuh-control restart
 \end{lstlisting}
 
-\subsection{Approach: test before tuning}
-Instead of guessing, we measured two cases with each candidate setting:
+\subsection{How I tested: try before changing}
+Instead of guessing the numbers, I tested two situations for each setting:
 \begin{itemize}
-  \item \textbf{Background noise} --- an ordinary user copying 12 report files into the folder (a normal ``restore from backup'').
-  \item \textbf{Detonation} --- the ransomware script from Task~4~C.
+  \item \textbf{Normal activity} --- a normal user copies 12 report files into the folder (like restoring a backup).
+  \item \textbf{Attack} --- the ransomware script from Task~4~C.
 \end{itemize}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t3_noise_default.png}
-  \caption{With the original rules, a harmless copy of 12 files fires level-12 rule \rid{100100}:
-  a false positive (a false alarm).}
+  \caption{With the original rules, simply copying 12 harmless files sets off the level-12 rule \rid{100100}.
+  This is a false alarm (a ``false positive'').}
   \label{fig:t3noise}
 \end{figure}
 
-\subsection{Working: four trials}
-Table~\ref{tab:tuning} lists every setting we tried and what happened.
+\subsection{What I tried: four tests}
+Table~\ref{tab:tuning} shows every setting I tried and what happened.
 
 \begin{table}[H]
 \centering\small
-\caption{Tuning trials. Only the final setting stays quiet on the benign copy \emph{and} fires both rules on the detonation.}
+\caption{The four tests. Only the final setting stays quiet for the normal copy \emph{and} fires both rules for the ransomware.}
 \label{tab:tuning}
 \begin{tabular}{@{}p{1.75cm}p{2.1cm}p{2.1cm}p{3.6cm}p{4.4cm}@{}}
 \toprule
-Trial & \rid{100100} (lvl 12) & \rid{100101} (lvl 14) & Benign copy (12 files) & Detonation \\
+Test & \rid{100100} (lvl 12) & \rid{100101} (lvl 14) & Normal copy (12 files) & Ransomware \\
 \midrule
 Original   & freq 10, 60 s & freq 5, 60 s  & \textcolor{cAlert}{\textbf{100100 fired (false alarm)}} & 100101 $\times$3, no 100100 \\
 Attempt 1  & freq 15, 10 s & freq 5, 10 s  & quiet & 100101 $\times$4, no 100100 \\
@@ -538,30 +548,31 @@ Attempt 2  & freq 12, 10 s & freq 12, 10 s & 100100 fired & 100101 $\times$1, no
 \end{tabular}
 \end{table}
 
-\paragraph{Why did 100100 stay silent in three trials?} The saved order of events
-(\fpath{evidence/logs/task3_08_event_sequences.txt}) explains it:
+\paragraph{Why did 100100 stay silent in three tests?} The saved order of the events
+(\fpath{evidence/logs/task3_08_event_sequences.txt}) shows the reason:
 \begin{enumerate}
-  \item Both rules are children of \rid{554}, so they count the \emph{same} earlier file-added events.
-  \item The child with the higher level (\rid{100101}, level 14) is checked first.
-  \item Once a correlation rule fires, the events it counted cannot be reused by a rule of the same or lower level.
-    So when 100101 fires first, 100100 (level 12) never reaches its count.
+  \item Both rules build on rule \rid{554}. So they count the \emph{same} ``file added'' events.
+  \item Wazuh checks the rule with the higher level first. That is \rid{100101} (level 14).
+  \item When a counting rule fires, it ``uses up'' the events it counted. A rule with the same or a lower level
+    cannot count them again. So when 100101 fires first, 100100 (level 12) never reaches its number.
 \end{enumerate}
-Therefore 100100 needs a \emph{lower} frequency than 100101, so that it fires first. 100101 has the higher level,
-so it may still reuse those events and fire a moment later. One more detail: the firing point was not a fixed
-formula. \code{frequency=5} fired on the 6th event, but \code{12} on the 12th and \code{13} on the 13th. That is why
-we checked the final values by experiment rather than calculating them.
+So 100100 needs a \emph{smaller} number than 100101, so that it fires first. 100101 has the higher level, so it is
+still allowed to count those events and fires a moment later.
+
+One more thing: the exact event that sets a rule off was not always the same. \code{frequency=5} fired on the 6th
+event, but \code{12} fired on the 12th and \code{13} on the 13th. That is why I checked the final numbers by testing,
+instead of working them out on paper.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{chart_tuning.pdf}
-  \caption{The tuned thresholds sit between the two cases. The benign copy (12 events) stays below
-  the tuned 100100 line at 13, but crossed the original line at 10. The detonation (19 events in about one second)
-  crosses both tuned lines.}
+  \caption{The new limits sit between the two situations. The normal copy (12 events) stays below the new 100100
+  line at 13, but it went over the old line at 10. The ransomware (19 events in about one second) goes over both new lines.}
   \label{fig:tuning}
 \end{figure}
 
 \subsection{Final rule change}
-The two edited lines in \code{/var/ossec/etc/rules/local\_rules.xml} (all other lines unchanged):
+These are the two changed lines in \code{/var/ossec/etc/rules/local\_rules.xml}. All other lines stay the same.
 \begin{lstlisting}[style=xml]
 <rule id="100100" level="12" frequency="13" timeframe="10">
 <rule id="100101" level="14" frequency="15" timeframe="10">
@@ -570,19 +581,19 @@ The two edited lines in \code{/var/ossec/etc/rules/local\_rules.xml} (all other 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t3_final_rules.png}
-  \caption{The live rules file on the manager after the final edit: 100100 now uses \code{frequency="13" timeframe="10"}
-  and 100101 \code{frequency="15" timeframe="10"}. The manager was restarted after every edit, and both agents stayed
-  Active (\code{evidence/logs/task3\_03\_tuning.txt}).}
+  \caption{The rules file on the server after the final change: 100100 now has \code{frequency="13" timeframe="10"}
+  and 100101 has \code{frequency="15" timeframe="10"}. I restarted the server after every change, and both agents
+  stayed Active (\code{evidence/logs/task3\_03\_tuning.txt}).}
   \label{fig:t3tune}
 \end{figure}
 
 \begin{resultbox}[Answer --- Task 3]
 \begin{itemize}
   \item \rid{100100}: \code{frequency=13}, \code{timeframe=10}. \rid{100101}: \code{frequency=15}, \code{timeframe=10}.
-  \item \textbf{Why a 10~s timeframe:} a detonation creates 17--21 new files in about one second, while normal
-    editing is spread out over time.
-  \item \textbf{Why these frequencies:} 13 is above the size of a normal 12-file copy (no false alarm), and it is below
-    100101's 15, so both rules can fire.
+  \item \textbf{Why 10 seconds:} the ransomware creates 17--21 new files in about one second. Normal work is
+    spread out over a longer time.
+  \item \textbf{Why 13 and 15:} 13 is more than a normal 12-file copy, so there is no false alarm. And 13 is less
+    than 15, so 100100 fires first and both rules can fire.
 \end{itemize}
 \end{resultbox}
 
@@ -590,45 +601,46 @@ The two edited lines in \code{/var/ossec/etc/rules/local\_rules.xml} (all other 
 \section{Run the attacks, watch the alerts}
 % ==================================================================
 
-\textbf{What is asked.} Launch the three attacks and watch the alert feed. The official Wazuh dashboard is not
-available, so the lab provides a very basic web-based alert viewer. Open it in the host's web browser:
-\url{http://127.0.0.20:8080/}. You can also watch the raw alerts file in the wazuh-manager terminal
-(Ctrl-C to stop watching):
+\textbf{What the task asks.} Run the three attacks and watch the alerts come in. The official Wazuh website
+(dashboard) is not part of this lab, so the lab gives us a very simple alert web page instead. Open it in the browser
+on your own computer: \url{http://127.0.0.20:8080/}. You can also watch the raw alerts file in the wazuh-manager
+terminal (press Ctrl-C to stop watching):
 \begin{lstlisting}
 tail -f /var/ossec/logs/alerts/alerts.log
 \end{lstlisting}
-Figure~\ref{fig:alertsall} summarises every alert the three attacks raised. Each subsection then gives the details.
+Figure~\ref{fig:alertsall} shows every alert the three attacks caused. The parts below give the details for each attack.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{chart_alerts_per_attack.pdf}
-  \caption{Each attack produces many low-level single-event alerts (blue). The SIEM then condenses them into a few
-  high-level correlation alerts (orange, hatched), such as 40112, 31152 and 100100/100101. These are the ones an analyst should act on.}
+  \caption{Each attack causes many small alerts, one per event (blue). The SIEM then sums them up in a few
+  serious alerts that count many events together (orange, striped), such as 40112, 31152 and 100100/100101.
+  These are the alerts a security person should act on.}
   \label{fig:alertsall}
 \end{figure}
 
 % ------------------------------------------------------------------
 \subsection{Attack A: SSH brute force (web-server)}
-In the attacker terminal:
+In the attacker terminal, run:
 \begin{lstlisting}
 /opt/attacks/ssh_bruteforce.sh
 \end{lstlisting}
-This script runs the \term{hydra} tool (a password-guessing program). It tries 25 common passwords against user
-\code{student}; the real password, \code{qwerty123}, is in the wordlist.
+This script runs a password-guessing tool called \term{hydra}. It tries 25 common passwords for the user
+\code{student}. The real password, \code{qwerty123}, is one of them.
 
-\textbf{Expected alerts:} a burst of \emph{sshd: authentication failed} alerts, then correlation rules like
-\emph{sshd: Multiple authentication failures}, and an \emph{sshd: Authentication succeeded} alert.
+\textbf{Alerts the task expects:} many \emph{sshd: authentication failed} alerts, then summary alerts like
+\emph{sshd: Multiple authentication failures}, and one \emph{sshd: Authentication succeeded} alert.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t4a_attacker.png}
-  \caption{Hydra finds the valid pair \code{student / qwerty123} after 14 seconds (attacker IP 172.18.0.2).}
+  \caption{Hydra finds the correct login, \code{student / qwerty123}, after 14 seconds. The attacker's IP address is 172.18.0.2.}
   \label{fig:t4a}
 \end{figure}
 
 \begin{table}[H]
 \centering\small
-\caption{Alerts raised by Attack A (agent 001 = web-server, source \code{/var/log/auth.log}).}
+\caption{Alerts caused by Attack A (agent 001 = web-server, from \code{/var/log/auth.log}).}
 \label{tab:alertsA}
 \begin{tabular}{@{}rrrl@{}}
 \toprule
@@ -648,70 +660,70 @@ Count & Rule & Level & Description \\
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t4a_alerts_log.png}
-  \caption{\code{alerts.log} on the manager. Rule 5763 groups several \emph{Failed password} lines from 172.18.0.2.
-  Rule 40112 is raised by the \emph{Accepted password} line, i.e.\ the attacker got in.}
+  \caption{\code{alerts.log} on the server. Rule 5763 groups several \emph{Failed password} lines from 172.18.0.2.
+  Rule 40112 comes from the \emph{Accepted password} line, which means the attacker got in.}
   \label{fig:t4alog}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{viewer_A.png}
-  \caption{The mini alert viewer for Attack A (newest first; top 18 of 29 rows). A column of 5760 failures from
+  \caption{The alert web page for Attack A (newest at the top; first 18 of 29 rows). A long list of 5760 failures from
   agent b09debdd575e is broken by the level-12 alert 40112 at 02:12:59 UTC --- the moment the password was found.
-  Re-rendered from the archived alerts for print size (see the note in the Overview).}
+  Redrawn from the saved alerts so it is readable in print (see ``How I ran the lab'').}
   \label{fig:t4aview}
 \end{figure}
 
-\begin{resultbox}[Answer --- Attack A: expected vs.\ observed]
+\begin{resultbox}[Answer --- Attack A: what the task expected vs.\ what I saw]
 \begin{itemize}
-  \item ``sshd: authentication failed'' $\rightarrow$ seen: \rid{5760} $\times$18, plus \rid{5503} $\times$4.
+  \item ``sshd: authentication failed'' $\rightarrow$ seen: \rid{5760} 18 times, plus \rid{5503} 4 times.
   \item ``sshd: Multiple authentication failures'' $\rightarrow$ seen as \rid{5763} ``sshd: brute force trying to get
-    access to the system'' (level 10). Also \rid{2502} $\times$3.
-  \item ``sshd: Authentication succeeded'' $\rightarrow$ seen as the stronger correlation \rid{40112}
-    ``Multiple authentication failures followed by a success'' (level 12). It is raised by the same
+    access to the system'' (level 10). Also \rid{2502} 3 times.
+  \item ``sshd: Authentication succeeded'' $\rightarrow$ seen as the stronger summary alert \rid{40112}
+    ``Multiple authentication failures followed by a success'' (level 12). It comes from the same
     \emph{Accepted password} log line.
 \end{itemize}
 \end{resultbox}
 
 % ------------------------------------------------------------------
 \subsection{Attack B: SQL injection (Juice Shop)}
-First, open \url{http://127.0.0.21/} in a web browser just to get familiar with the Juice Shop application and
-its functions (Figure~\ref{fig:juice}).
+First, open \url{http://127.0.0.21/} in a browser, just to get to know the Juice Shop website and what it does
+(Figure~\ref{fig:juice}).
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.8\textwidth]{task4_B_juice_shop.png}
-  \caption{OWASP Juice Shop served by nginx on the web-server at 127.0.0.21. The search box (magnifier, top right)
-  calls \code{/rest/products/search?q=}, which is the endpoint attacked below.}
+  \caption{The OWASP Juice Shop website on the web-server (127.0.0.21). The search box (magnifying glass, top right)
+  sends its text to \code{/rest/products/search?q=}. This is the address we attack below.}
   \label{fig:juice}
 \end{figure}
 
-Now launch the SQLi attack from the attacker terminal:
+Now start the SQL injection attack from the attacker terminal:
 \begin{lstlisting}
 /opt/attacks/sqli_attack.sh
 \end{lstlisting}
 \begin{itemize}
-  \item \textbf{Phase 1} fires a fast burst of classic SQLi payloads.
-  \item \textbf{Phase 2} runs the \term{sqlmap} tool (an automatic SQL-injection scanner) in batch mode.
+  \item \textbf{Part 1} quickly sends a set of well-known SQL injection texts (``payloads'').
+  \item \textbf{Part 2} runs \term{sqlmap}, a tool that tries SQL injection automatically, without asking questions (batch mode).
 \end{itemize}
 
-\textbf{Expected alerts:} web attack alerts on the access log (rule group \code{web,attack}, e.g.\ rule \rid{31103}
-``SQL injection attempt'', and shortly after the correlation rule \rid{31152} ``Multiple SQL injection attempts
-from same source ip''). Every malformed query makes Juice Shop answer with an HTTP~500 error, which Wazuh
-also alerts on (``Web server 500 error code'').
+\textbf{Alerts the task expects:} web attack alerts from the website's access log (rule group \code{web,attack}). For
+example, rule \rid{31103} ``SQL injection attempt'', and shortly after, the summary rule \rid{31152} ``Multiple SQL
+injection attempts from same source ip''. Every broken search makes Juice Shop reply with an HTTP~500 error (a server
+error), and Wazuh alerts on these too (``Web server 500 error code'').
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t4b_attacker.png}
-  \caption{Phase~1: six of the seven payloads return HTTP~500 and one returns 200. Phase~2: sqlmap runs its tests,
-  meets 31 HTTP~500 errors and reports \code{q} as ``not injectable'' at the default level/risk.
-  The SIEM detects the \emph{attempts} anyway.}
+  \caption{Part~1: six of the seven attack texts get an HTTP~500 error and one gets 200 (OK). Part~2: sqlmap runs its
+  tests, gets 31 HTTP~500 errors, and decides \code{q} is ``not injectable'' at its default settings.
+  Even so, the SIEM still catches the \emph{attempts}.}
   \label{fig:t4b}
 \end{figure}
 
 \begin{table}[H]
 \centering\small
-\caption{Alerts raised by Attack B (agent 001 = web-server, source \code{/var/log/nginx/access.log}).}
+\caption{Alerts caused by Attack B (agent 001 = web-server, from \code{/var/log/nginx/access.log}).}
 \label{tab:alertsB}
 \begin{tabular}{@{}rrrl@{}}
 \toprule
@@ -731,52 +743,54 @@ Count & Rule & Level & Description \\
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t4b_alerts_log.png}
-  \caption{\code{alerts.log}: rule 31103 matches the \code{UNION SELECT id,email,password FROM Users} payload.
-  Rule 31152 groups several sqlmap requests from the same source IP 172.18.0.2.}
+  \caption{\code{alerts.log}: rule 31103 catches the attack text \code{UNION SELECT id,email,password FROM Users}.
+  Rule 31152 groups several sqlmap requests that came from the same IP address, 172.18.0.2.}
   \label{fig:t4blog}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{viewer_B.png}
-  \caption{The alert viewer for Attack B (newest first; top 20 of 64 rows), all from \code{/var/log/nginx/access.log}.
-  The correlation alerts 31152 and 31162 (level 10) sit among SQL injection and ``500 error'' alerts, just as the task warned.}
+  \caption{The alert web page for Attack B (newest at the top; first 20 of 64 rows), all from
+  \code{/var/log/nginx/access.log}. The level-10 summary alerts 31152 and 31162 are mixed in with SQL injection
+  and ``500 error'' alerts, just as the task warned.}
   \label{fig:t4bview}
 \end{figure}
 
-\begin{resultbox}[Answer --- Attack B: expected vs.\ observed]
+\begin{resultbox}[Answer --- Attack B: what the task expected vs.\ what I saw]
 \begin{itemize}
-  \item Every expected alert appeared: \rid{31103} $\times$9, the correlation \rid{31152} (level 10), and
-    \rid{31122} ``Web server 500 error code'' $\times$18.
-  \item The ruleset also added \rid{31164} and \rid{31171} (more SQL injection patterns), \rid{31106}
-    (attack answered with HTTP 200), and the correlation \rid{31162} (many 500 errors).
+  \item Every expected alert showed up: \rid{31103} 9 times, the summary alert \rid{31152} (level 10), and
+    \rid{31122} ``Web server 500 error code'' 18 times.
+  \item Wazuh also raised \rid{31164} and \rid{31171} (more SQL injection patterns), \rid{31106}
+    (an attack that got an HTTP 200 reply), and the summary alert \rid{31162} (many 500 errors).
 \end{itemize}
 \end{resultbox}
 
 % ------------------------------------------------------------------
 \subsection{Attack C: Ransomware detonation (client-workstation)}
-In the client-workstation terminal:
+In the client-workstation terminal, run:
 \begin{lstlisting}
 /usr/local/bin/detonate_ransomware.sh
 \end{lstlisting}
-This is \emph{not} real malware. The script just mass-creates files, renames files to \code{*.locked} and drops a
-fake ransom note.
+This is \emph{not} real malware. The script just creates lots of files, renames files so they end in \code{.locked},
+and leaves a fake ransom note.
 
-\textbf{Expected alerts:} a flood of syscheck ``File added / Integrity changed'' alerts (rule 550/554). Then the
-tuned rule 100100/100101 ``Ransomware-like behavior\dots'', and 100101 ``Ransomware detonation confirmed\dots''.
-If the alerts do not fire, go back to Task~3, tune \code{frequency}/\code{timeframe} and run the detonator again.
+\textbf{Alerts the task expects:} a flood of ``File added / Integrity changed'' alerts (rules 550/554). Then the tuned
+rule 100100/100101 ``Ransomware-like behavior\dots'', and 100101 ``Ransomware detonation confirmed\dots''.
+If these alerts do not appear, go back to Task~3, change \code{frequency}/\code{timeframe}, and run the script again.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t4c_client.png}
-  \caption{The detonator's four stages and the folder afterwards. The fifteen \code{.enc\_1795919011\_*.locked} files
-  and the renamed originals come from this run. Older \code{.locked} files (omitted) are left from the Task~3 trials.}
+  \caption{The script's four steps and the folder afterwards. The fifteen \code{.enc\_1795919011\_*.locked} files and
+  the renamed original files come from this run. Older \code{.locked} files (left out of the picture) are left over from
+  the Task~3 tests.}
   \label{fig:t4c}
 \end{figure}
 
 \begin{table}[H]
 \centering\small
-\caption{Alerts raised by the final Attack C run (agent 002 = client-workstation, source \code{syscheck}, mode realtime).}
+\caption{Alerts caused by the final Attack C run (agent 002 = client-workstation, from \code{syscheck}, in realtime mode).}
 \label{tab:alertsC}
 \begin{tabular}{@{}rrrl@{}}
 \toprule
@@ -794,29 +808,30 @@ Count & Rule & Level & Description \\
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{t4c_alerts_log.png}
-  \caption{\code{alerts.log}: 100100 (level 12) and 100101 (level 14) both fire within the same second,
-  each triggered by a \code{.locked} file being added.}
+  \caption{\code{alerts.log}: 100100 (level 12) and 100101 (level 14) both fire in the same second.
+  Each one was set off by a new \code{.locked} file.}
   \label{fig:t4clog}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.9\textwidth]{viewer_C.png}
-  \caption{The alert viewer for Attack C (newest first; top 18 of 30 rows): the flood of 550/553/554 rows from
-  agent 292e8dd68617, with the level-14 alert 100101 and the level-12 alert 100100 inside the burst.}
+  \caption{The alert web page for Attack C (newest at the top; first 18 of 30 rows). It shows the flood of 550/553/554
+  rows from agent 292e8dd68617, with the level-14 alert 100101 and the level-12 alert 100100 in the middle of it.}
   \label{fig:t4cview}
 \end{figure}
 
-\begin{notebox}[Observation --- empty ``file'' column in the viewer]
-The viewer reads the field \code{data.file}, but Wazuh 4.14 stores the FIM path in \code{syscheck.path}.
-That is why the \emph{file} column is empty. The full paths are in \code{alerts.log} (Figure~\ref{fig:t4clog}).
+\begin{notebox}[Note --- the ``file'' column on the alert page is empty]
+The alert page looks for the file name in a field called \code{data.file}. But Wazuh 4.14 stores it in
+\code{syscheck.path}. That is why the \emph{file} column is empty. The full file names are in \code{alerts.log}
+(Figure~\ref{fig:t4clog}).
 \end{notebox}
 
-\begin{resultbox}[Answer --- Attack C: expected vs.\ observed]
+\begin{resultbox}[Answer --- Attack C: what the task expected vs.\ what I saw]
 \begin{itemize}
-  \item The flood appeared: \rid{554} $\times$17, \rid{550} $\times$7 and \rid{553} $\times$4.
-  \item Both correlation rules fired: \rid{100100} (level 12) and \rid{100101} (level 14).
-  \item This needed the tuning from Task~3. With the original values only 100101 fired (Table~\ref{tab:tuning}).
+  \item The flood of alerts showed up: \rid{554} 17 times, \rid{550} 7 times and \rid{553} 4 times.
+  \item Both ransomware rules fired: \rid{100100} (level 12) and \rid{100101} (level 14).
+  \item This only worked after the changes in Task~3. With the original numbers, only 100101 fired (Table~\ref{tab:tuning}).
 \end{itemize}
 \end{resultbox}
 
@@ -825,7 +840,8 @@ That is why the \emph{file} column is empty. The full paths are in \code{alerts.
 \addcontentsline{toc}{section}{Wrap-up}
 % ==================================================================
 
-Exit all four lab shells, then destroy the containers as below. Otherwise they will restart on every system reboot.
+Close all four lab terminals. Then remove the containers with the command below. If you don't, they will start
+again every time the computer restarts.
 \begin{lstlisting}
 docker compose down
 \end{lstlisting}
@@ -833,8 +849,8 @@ docker compose down
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{wrapup.png}
-  \caption{\code{docker compose down} stops and removes all four containers and the network;
-  \code{docker compose ps} then lists nothing.}
+  \caption{\code{docker compose down} stops and removes all four containers and the network.
+  After that, \code{docker compose ps} shows nothing.}
   \label{fig:wrap}
 \end{figure}
 
@@ -843,114 +859,118 @@ docker compose down
 \addcontentsline{toc}{section}{Deliverable: detecting data exfiltration}
 % ==================================================================
 
-\textbf{Question.} We now want to detect another kind of attack: \term{data exfiltration} over the network
-(a malicious process copying data out to another machine). We watch the same \code{sensitive-files} folder on the
-client workstation. If a malicious process tries to send these files to some other IP, we want an alert. What extra
-steps are needed in the agent configuration and the rule definitions on the Wazuh server? (Concept only; exact file
-changes are not required.)
+\textbf{Question.} Now we want to catch a different attack: \term{data exfiltration}, which means a harmful program
+secretly copying data out to another computer over the network. We watch the same \code{sensitive-files} folder on the
+client-workstation. If a harmful program tries to send these files to some other IP address, we want an alert.
+What extra steps are needed in the agent settings and in the server's rules? (Only the idea is needed, not the
+exact file changes.)
 
-\textbf{Approach.} FIM alone cannot do this. It reports files being added, changed or deleted, but exfiltration
-only \emph{reads} a file and then \emph{sends} it. So we need two new kinds of evidence: \textbf{who read the files}
-and \textbf{who opened a network connection}. The server then links the two (Figure~\ref{fig:exfil}).
+\textbf{The idea.} File monitoring (FIM) alone cannot catch this. FIM only reports files being added, changed or
+deleted. But stealing a file only \emph{reads} it and then \emph{sends} it. So we need two new kinds of evidence:
+\textbf{who read the files}, and \textbf{who opened a network connection}. The server then links the two together
+(Figure~\ref{fig:exfil}).
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\footnotesize]
   \tikzset{op/.append style={font=\footnotesize},data/.append style={font=\footnotesize},alertn/.append style={font=\footnotesize\bfseries}}
-  \node[evil,minimum width=2.0cm,font=\footnotesize\bfseries] (p) at (0,0) {malicious\\process};
-  \node[data,text width=3.7cm] (r) at (3.9,0.85) {auditd: \textbf{read} of a file in \code{sensitive-files} (exe, pid, uid)};
-  \node[data,text width=3.7cm] (c) at (3.9,-0.85) {auditd / firewall: outbound \textbf{connect} to an IP not on the allow-list};
+  \node[evil,minimum width=2.0cm,font=\footnotesize\bfseries] (p) at (0,0) {harmful\\program};
+  \node[data,text width=3.7cm] (r) at (3.9,0.85) {auditd: \textbf{read} of a file in \code{sensitive-files} (program, process ID, user)};
+  \node[data,text width=3.7cm] (c) at (3.9,-0.85) {auditd / firewall: outgoing \textbf{connection} to an IP that is not on the allowed list};
   \draw[atk] (p.east) -- ++(0.4,0) |- (r.west);
   \draw[atk] (p.east) -- ++(0.4,0) |- (c.west);
-  \node[op,text width=2.2cm] (ra) at (8.3,0.85) {rule A\\``sensitive read''};
-  \node[op,text width=2.2cm] (rb) at (8.3,-0.85) {rule B\\``outbound connect''};
+  \node[op,text width=2.2cm] (ra) at (8.3,0.85) {rule A\\``secret file read''};
+  \node[op,text width=2.2cm] (rb) at (8.3,-0.85) {rule B\\``outgoing connection''};
   \draw[logflow] (r) -- node[above,lbl]{agent} (ra);
   \draw[logflow] (c) -- node[above,lbl]{agent} (rb);
-  \node[alertn,text width=2.3cm] (x) at (12.0,0) {rule C (level 12+)\\``possible exfiltration''};
+  \node[alertn,text width=2.3cm] (x) at (12.0,0) {rule C (level 12+)\\``possible data theft''};
   \draw[flow] (ra.east) -- (x.north west);
   \draw[flow] (rb.east) -- (x.south west);
-  \node[lbl,below=0.15cm of x] {same process,\\within N seconds};
+  \node[lbl,below=0.15cm of x] {same program,\\within N seconds};
   \begin{scope}[on background layer]
     \node[fit=(r)(c),draw=cAgent!60,dashed,rounded corners,inner sep=6pt,label={[lbl]above:client-workstation agent}] {};
     \node[fit=(ra)(rb)(x),draw=cManager!60,dashed,rounded corners,inner sep=8pt,label={[lbl]above:wazuh-manager}] {};
   \end{scope}
 \end{tikzpicture}
-\caption{Schematic (illustrative, not run in this lab). Two independent signals --- a read of a sensitive file and an
-outbound connection --- become one high-level alert only when the same process does both within a short window.}
+\caption{An example drawing of the idea (it was not run in this lab). Two separate clues --- a secret file being
+read, and an outgoing network connection --- become one serious alert only when the same program does both within
+a short time.}
 \label{fig:exfil}
 \end{figure}
 
-\begin{resultbox}[Answer --- extra steps for exfiltration detection]
-\textbf{1. Agent configuration (client-workstation)}
+\begin{resultbox}[Answer --- extra steps to catch data exfiltration]
+\textbf{1. Agent settings (on the client-workstation)}
 \begin{itemize}
-  \item \textbf{Record file reads.} Install the Linux audit daemon (\term{auditd}, a kernel feature that logs system
-    calls). Add a watch on the folder for \emph{read} access with a key, e.g.\ \code{sensitive\_read}.
-    Wazuh's FIM \code{whodata="yes"} option also uses auditd, so FIM changes are tagged with the user and process too.
-  \item \textbf{Record outbound connections.} Add an audit rule on the \code{connect} system call (key e.g.\
-    \code{net\_out}). Alternatively, log outgoing connections at the host firewall, or run a periodic
-    \code{ss -tnp} command through Wazuh's command monitoring.
-  \item \textbf{Ship the evidence.} Add a \code{<localfile>} entry for \code{/var/log/audit/audit.log} with
-    \code{log\_format} \code{audit}, just like we added \code{auth.log} in Task~2. Then restart the agent.
+  \item \textbf{Record who reads the files.} Install \term{auditd}, the Linux audit service. It records actions that
+    programs ask the system to do (``system calls''). Tell it to watch the folder for \emph{reads}, and give these
+    records a label (key), for example \code{sensitive\_read}. Wazuh's FIM option \code{whodata="yes"} also uses auditd,
+    so file changes are then tagged with the user and the program too.
+  \item \textbf{Record outgoing connections.} Add an audit rule for the \code{connect} system call (the action of
+    opening a network connection), with a label such as \code{net\_out}. Other options: log outgoing connections in the
+    computer's firewall, or have Wazuh run the \code{ss -tnp} command every few seconds (``command monitoring'').
+  \item \textbf{Send this evidence to the server.} Add a \code{<localfile>} block for \code{/var/log/audit/audit.log}
+    with \code{log\_format} \code{audit} --- just like we added \code{auth.log} in Task~2. Then restart the agent.
 \end{itemize}
-\textbf{2. Rule definitions (wazuh-manager, \code{local\_rules.xml})}
+\textbf{2. Server rules (on the wazuh-manager, in \code{local\_rules.xml})}
 \begin{itemize}
-  \item \textbf{Rule A} (child of the built-in audit rules): an audit event with key \code{sensitive\_read} $\rightarrow$
-    ``sensitive file read by \emph{exe}''. It could be low level, since a single read may be normal.
-  \item \textbf{Rule B}: an audit/firewall event for an outbound connection whose destination IP is \emph{not} in an
-    allow-list (a Wazuh CDB \code{<list>} of known servers) $\rightarrow$ ``unexpected outbound connection''.
-  \item \textbf{Rule C (correlation)}: fires when rule~B follows rule~A from the \emph{same process}
-    (\code{if\_matched\_sid} plus \code{same\_field} on the process ID / executable) within a short \code{timeframe}.
-    It gets a high level and the MITRE tag \code{T1041} (Exfiltration Over C2 Channel). Like Task~3, its
-    \code{frequency}/\code{timeframe} must be tuned against normal traffic, e.g.\ backup software.
+  \item \textbf{Rule A} (built on Wazuh's own audit rules): an audit record with the label \code{sensitive\_read}
+    $\rightarrow$ ``secret file read by \emph{program}''. This can be a low level, because one read on its own may be normal.
+  \item \textbf{Rule B}: an audit or firewall record of an outgoing connection to an IP address that is \emph{not} on an
+    allowed list (a Wazuh CDB \code{<list>} of known, trusted servers) $\rightarrow$ ``unexpected outgoing connection''.
+  \item \textbf{Rule C (the summary rule)}: fires when rule~B happens after rule~A, for the \emph{same program}
+    (using \code{if\_matched\_sid} plus \code{same\_field} on the process ID or program name), within a short
+    \code{timeframe}. It gets a high level and the MITRE code \code{T1041} (Exfiltration Over C2 Channel, i.e.\
+    sending stolen data out over the attacker's own connection). As in Task~3, its numbers must be tested
+    against normal traffic, such as backups.
   \item \textbf{Optional:} an \term{active response} (an automatic reaction) such as \code{firewall-drop}, to block
-    the destination IP when rule~C fires.
+    that IP address when rule~C fires.
 \end{itemize}
 \end{resultbox}
 
 % ==================================================================
-\clearpage
+\needspace{14\baselineskip}
 \appendix
-\section{Evidence index and deviations from the task sheet}
+\section{Where to find the evidence, and what was different from the task sheet}
 \label{app:evidence}
 % ==================================================================
 
 \begin{longtable}{@{}p{0.43\textwidth}p{0.52\textwidth}@{}}
-\caption{Where to find the raw evidence behind each figure (paths relative to the repository root).}\label{tab:evidence}\\
+\caption{Where to find the saved proof behind each figure (paths start from the main folder of the repository).}\label{tab:evidence}\\
 \toprule
-File & Content \\
+File & What is in it \\
 \midrule
 \endfirsthead
 \toprule
-File & Content \\
+File & What is in it \\
 \midrule
 \endhead
-\fpath{evidence/logs/task1_*.txt} & Task 1 transcripts (compose up, agent lists, \code{.env}). \\
-\fpath{evidence/logs/task2_*.txt} & Task 2 agent configuration and the FIM troubleshooting. \\
-\fpath{evidence/logs/task3_*.txt} & Rules, noise tests, every tuning trial, event order per trial. \\
-\fpath{evidence/logs/task4_{A,B,C}_*.txt} & Attack output, alert summaries, \code{alerts.log} excerpts. \\
-\fpath{evidence/logs/env_nginx_ipv6_workaround.txt} & Host-only nginx IPv6 workaround (Overview note). \\
-\fpath{evidence/logs/wrapup_compose_down.txt} & Wrap-up transcript. \\
-\fpath{evidence/alerts/alerts.{json,log}} & Complete alert files copied from the manager after the run. \\
-\fpath{evidence/config/*} & Final \code{ossec.conf} of both agents and the tuned \code{local\_rules.xml}. \\
-\fpath{evidence/screenshots/*.png} & Live alert-viewer and Juice Shop browser screenshots. \\
+\fpath{evidence/logs/task1_*.txt} & Task 1 terminal output (starting containers, agent lists, \code{.env}). \\
+\fpath{evidence/logs/task2_*.txt} & Task 2 agent settings and fixing the file-monitoring problem. \\
+\fpath{evidence/logs/task3_*.txt} & The rules, the normal-activity tests, every tuning test, and the order of events in each test. \\
+\fpath{evidence/logs/task4_{A,B,C}_*.txt} & Attack output, alert counts, and parts of \code{alerts.log}. \\
+\fpath{evidence/logs/env_nginx_ipv6_workaround.txt} & The nginx IPv6 fix needed only on my computer (see ``How I ran the lab''). \\
+\fpath{evidence/logs/wrapup_compose_down.txt} & Wrap-up terminal output. \\
+\fpath{evidence/alerts/alerts.{json,log}} & The complete alert files, copied from the server after the run. \\
+\fpath{evidence/config/*} & The final \code{ossec.conf} of both agents and the changed \code{local\_rules.xml}. \\
+\fpath{evidence/screenshots/*.png} & The live alert-page and Juice Shop browser pictures. \\
 \fpath{evidence/alerts/attack_ranges.json} & Which lines of \code{alerts.json} belong to each attack. \\
-\fpath{report/scripts/*} & Scripts that draw the charts and terminal images from the evidence. \\
+\fpath{report/scripts/*} & Programs that draw the charts and terminal pictures from the evidence. \\
 \bottomrule
 \end{longtable}
 
 \begin{table}[H]
 \centering\small
-\caption{Summary of where the run differed from the task sheet.}
+\caption{What was different from the task sheet.}
 \label{tab:deviations}
 \begin{tabular}{@{}p{0.27\textwidth}p{0.33\textwidth}p{0.32\textwidth}@{}}
 \toprule
-Task text & What happened & What we did \\
+Task says & What happened & What I did \\
 \midrule
 \code{agent-control -l} (Task 1) & ``no such file or directory'' & Used \code{agent\_control -l}. \\
-Multi-line \code{<directories>} (Task 2) & Path read with newline/spaces; no FIM alerts & Put the element on one line. \\
-Default 100100/100101 (Task 3) & False alarm on a benign copy; 100100 never fired on detonation & Tuned to 13/10 s and 15/10 s. \\
-``Authentication succeeded'' (Attack A) & Reported as 40112 (failures followed by a success) & Accepted; same log line. \\
-Viewer \emph{file} column & Empty for FIM alerts & Paths read from \code{alerts.log}. \\
+\code{<directories>} block over several lines (Task 2) & Folder name saved with a line break and spaces; no file alerts & Wrote the block on one line. \\
+Original 100100/100101 numbers (Task 3) & False alarm on a normal copy; 100100 never fired on the ransomware & Changed to 13 in 10 s and 15 in 10 s. \\
+``Authentication succeeded'' (Attack A) & Shown as 40112 (failures followed by a success) & Accepted it; it comes from the same log line. \\
+Alert page \emph{file} column & Empty for file alerts & Read the file names from \code{alerts.log}. \\
 \bottomrule
 \end{tabular}
 \end{table}
