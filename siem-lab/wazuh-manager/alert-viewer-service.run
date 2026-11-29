@@ -1,0 +1,3 @@
+#!/bin/bash
+# s6 service: mini alert viewer (tails /var/ossec/logs/alerts/alerts.json).
+exec python3 /usr/local/bin/alert_viewer.py

@@ -1,0 +1,8 @@
+Network topology (as-built, Q3 2026)
+
+internet
+   |
+ [edge fw]
+   +-- DMZ: web-server (ssh 22, http 80)
+   +-- corp: client-workstations (this machine)
+   +-- mgmt: wazuh-manager (tcp 1514/1515)

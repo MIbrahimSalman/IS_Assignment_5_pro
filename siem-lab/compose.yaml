@@ -1,0 +1,41 @@
+# SIEM Learning Lab — container stack
+
+name: siem-lab
+
+services:
+  wazuh-manager:
+    build: ./wazuh-manager
+    image: siem-lab/wazuh-manager:4.14.10
+    container_name: wazuh-manager
+    ports:
+      - "127.0.0.20:1514:1514"   # agent events (reference only — agents connect over the internal network)
+      - "127.0.0.20:1515:1515"   # enrollment/authd (reference only)
+      - "127.0.0.20:8080:8080"   # mini alert viewer (browser convenience)
+
+  web-server:
+    build: ./web-server
+    image: siem-lab/web-server:latest
+    container_name: web-server
+    environment:
+      WAZUH_MANAGER: ${WAZUH_MANAGER:-}
+    ports:
+      - "127.0.0.21:2222:22"     # sshd (brute-force target) — host port is convenience only
+      - "127.0.0.21:80:80"       # nginx -> Juice Shop (SQLi target)
+    depends_on:
+      - wazuh-manager
+
+  client-workstation:
+    build: ./client-workstation
+    image: siem-lab/client-workstation:latest
+    container_name: client-workstation
+    environment:
+      WAZUH_MANAGER: ${WAZUH_MANAGER:-}
+    depends_on:
+      - wazuh-manager
+
+  attacker:
+    build: ./attacker
+    image: siem-lab/attacker:latest
+    container_name: attacker
+    # Keep the container alive so one can docker exec into it.
+    command: ["sleep", "infinity"]
