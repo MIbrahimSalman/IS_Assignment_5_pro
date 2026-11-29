@@ -1,0 +1,7 @@
+root@web-server:/# sed -i 's|^\(\s*\)listen \[::\]:80 default_server;|\1# listen [::]:80 default_server;  # sandbox has no IPv6|' /etc/nginx/conf.d/default.conf && nginx -t && supervisorctl restart nginx && supervisorctl status nginx
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+nginx: ERROR (not running)
+nginx: started
+nginx                            RUNNING   pid 1084, uptime 0:00:01
+

@@ -1,0 +1,43 @@
+root@wazuh-manager:/# grep -B1 -A4 -E 'Rule: (5760|5758|5763|5715|5712|2502)' /var/ossec/logs/alerts/alerts.log | grep -E 'Rule:|sshd' | uniq | tail -20
+Rule: 5760 (level 5) -> 'sshd: authentication failed.'
+2026-11-29T02:12:58.314850+00:00 b09debdd575e sshd[1036]: Failed password for student from 172.18.0.2 port 50132 ssh2
+Rule: 5760 (level 5) -> 'sshd: authentication failed.'
+2026-11-29T02:12:58.324697+00:00 b09debdd575e sshd[1037]: Failed password for student from 172.18.0.2 port 50148 ssh2
+Rule: 5760 (level 5) -> 'sshd: authentication failed.'
+2026-11-29T02:12:58.325231+00:00 b09debdd575e sshd[1039]: Failed password for student from 172.18.0.2 port 50160 ssh2
+Rule: 5760 (level 5) -> 'sshd: authentication failed.'
+2026-11-29T02:12:58.325636+00:00 b09debdd575e sshd[1038]: Failed password for student from 172.18.0.2 port 50154 ssh2
+Rule: 5760 (level 5) -> 'sshd: authentication failed.'
+2026-11-29T02:13:01.189161+00:00 b09debdd575e sshd[1038]: Failed password for student from 172.18.0.2 port 50154 ssh2
+Rule: 5760 (level 5) -> 'sshd: authentication failed.'
+2026-11-29T02:13:01.189647+00:00 b09debdd575e sshd[1039]: Failed password for student from 172.18.0.2 port 50160 ssh2
+Rule: 5760 (level 5) -> 'sshd: authentication failed.'
+2026-11-29T02:13:01.197850+00:00 b09debdd575e sshd[1037]: Failed password for student from 172.18.0.2 port 50148 ssh2
+Rule: 2502 (level 10) -> 'syslog: User missed the password more than one time'
+2026-11-29T02:13:01.370989+00:00 b09debdd575e sshd[1039]: PAM 4 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.18.0.2  user=student
+Rule: 2502 (level 10) -> 'syslog: User missed the password more than one time'
+2026-11-29T02:13:01.371034+00:00 b09debdd575e sshd[1037]: PAM 4 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.18.0.2  user=student
+Rule: 2502 (level 10) -> 'syslog: User missed the password more than one time'
+2026-11-29T02:13:01.371035+00:00 b09debdd575e sshd[1038]: PAM 4 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.18.0.2  user=student
+
+root@wazuh-manager:/# grep -B2 -A6 -E 'Rule: (5763|40112) ' /var/ossec/logs/alerts/alerts.log | cut -c1-160
+** Alert 1795918371.46147: - syslog,sshd,authentication_failures,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_SI.4,nist_800_53_AU.14,nist_800_53_AC.7
+2026 Nov 29 02:12:51 (b09debdd575e) any->/var/log/auth.log
+Rule: 5763 (level 10) -> 'sshd: brute force trying to get access to the system. Authentication failed.'
+Src IP: 172.18.0.2
+Src Port: 50148
+User: student
+2026-11-29T02:12:51.479956+00:00 b09debdd575e sshd[1037]: Failed password for student from 172.18.0.2 port 50148 ssh2
+2026-11-29T02:12:51.466757+00:00 b09debdd575e sshd[1038]: Failed password for student from 172.18.0.2 port 50154 ssh2
+2026-11-29T02:12:51.465738+00:00 b09debdd575e sshd[1039]: Failed password for student from 172.18.0.2 port 50160 ssh2
+--
+** Alert 1795918379.51495: mail  - syslog,attacks,pci_dss_10.2.4,pci_dss_10.2.5,pci_dss_11.4,gpg13_7.1,gpg13_7.8,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nis
+2026 Nov 29 02:12:59 (b09debdd575e) any->/var/log/auth.log
+Rule: 40112 (level 12) -> 'Multiple authentication failures followed by a success.'
+Src IP: 172.18.0.2
+Src Port: 50132
+User: student
+2026-11-29T02:12:59.690009+00:00 b09debdd575e sshd[1036]: Accepted password for student from 172.18.0.2 port 50132 ssh2
+2026-11-29T02:12:51.479956+00:00 b09debdd575e sshd[1037]: Failed password for student from 172.18.0.2 port 50148 ssh2
+
+

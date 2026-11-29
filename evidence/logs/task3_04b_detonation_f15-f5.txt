@@ -1,0 +1,5 @@
+count  first     last        rule lvl  agent         source                     description
+    4  02:16:20  02:16:20     550   7  292e8dd68617  syscheck                   Integrity checksum changed.
+   17  02:16:20  02:16:20     554   5  292e8dd68617  syscheck                   File added to the system.
+    5  02:16:20  02:16:20     553   7  292e8dd68617  syscheck                   File deleted.
+    4  02:16:20  02:16:20  100101  14  292e8dd68617  syscheck                   Ransomware detonation confirmed: files renamed to *.locked.

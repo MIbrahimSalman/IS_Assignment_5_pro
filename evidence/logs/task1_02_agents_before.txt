@@ -1,0 +1,8 @@
+host$ docker exec wazuh-manager /var/ossec/bin/agent_control -l
+
+Wazuh agent_control. List of available agents:
+   ID: 000, Name: 14fc2fff57ae (server), IP: 127.0.0.1, Active/Local
+
+List of agentless devices:
+
+

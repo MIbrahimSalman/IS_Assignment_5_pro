@@ -1,0 +1,6 @@
+{
+  "_comment": "0-based [start, end) line ranges in evidence/alerts/alerts.json holding the alerts of each attack run (taken from line counts before/after each run).",
+  "attack_A": [62, 91],
+  "attack_B": [92, 156],
+  "attack_C": [325, 355]
+}

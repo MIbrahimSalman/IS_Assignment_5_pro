@@ -1,0 +1,8 @@
+count  first     last        rule lvl  agent         source                     description
+   18  02:15:23  02:15:26   31122   5  b09debdd575e  /var/log/nginx/access.log  Web server 500 error code (Internal Error).
+    1  02:15:23  02:15:23   31164   6  b09debdd575e  /var/log/nginx/access.log  SQL injection attempt.
+    9  02:15:23  02:15:26   31103   7  b09debdd575e  /var/log/nginx/access.log  SQL injection attempt.
+   14  02:15:24  02:15:26   31106   6  b09debdd575e  /var/log/nginx/access.log  A web attack returned code 200 (success).
+   20  02:15:25  02:15:26   31171   6  b09debdd575e  /var/log/nginx/access.log  SQL injection attempt.
+    1  02:15:26  02:15:26   31152  10  b09debdd575e  /var/log/nginx/access.log  Multiple SQL injection attempts from same source ip.
+    1  02:15:26  02:15:26   31162  10  b09debdd575e  /var/log/nginx/access.log  Multiple web server 500 error code (Internal Error).

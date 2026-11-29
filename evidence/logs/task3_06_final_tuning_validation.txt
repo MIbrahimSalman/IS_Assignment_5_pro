@@ -1,0 +1,11 @@
+== Benign 12-file copy, 100100 f=13/t=10, 100101 f=15/t=10
+count  first     last        rule lvl  agent         source                     description
+   12  02:22:15  02:22:15     554   5  292e8dd68617  syscheck                   File added to the system.
+
+== Detonation, same rules
+count  first     last        rule lvl  agent         source                     description
+   17  02:22:45  02:22:46     554   5  292e8dd68617  syscheck                   File added to the system.
+    1  02:22:46  02:22:46  100100  12  292e8dd68617  syscheck                   Ransomware-like behavior: burst of file-added syscheck events detected (more than "frequency" events within "timeframe" seconds).
+    1  02:22:46  02:22:46  100101  14  292e8dd68617  syscheck                   Ransomware detonation confirmed: files renamed to *.locked.
+    7  02:22:46  02:22:46     550   7  292e8dd68617  syscheck                   Integrity checksum changed.
+    4  02:22:46  02:22:46     553   7  292e8dd68617  syscheck                   File deleted.

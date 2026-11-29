@@ -1,0 +1,14 @@
+# LaTeX build by-products (the compiled report/main.pdf IS committed)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+# Python
+__pycache__/
+# keep the archived Wazuh alert log
+!evidence/alerts/alerts.log

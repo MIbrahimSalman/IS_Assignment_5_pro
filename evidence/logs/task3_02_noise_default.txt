@@ -1,0 +1,7 @@
+root@client-workstation:/# mkdir -p /tmp/backup && for i in $(seq 1 12); do echo report $i > /tmp/backup/q3_report_$i.txt; done; cp /tmp/backup/*.txt /home/student/Documents/sensitive-files/ && ls /home/student/Documents/sensitive-files | wc -l
+17
+
+root@wazuh-manager:/# grep -E 'Rule: (554|1001)' /var/ossec/logs/alerts/alerts.log | sort | uniq -c
+      1 Rule: 100100 (level 12) -> 'Ransomware-like behavior: burst of file-added syscheck events detected (more than "frequency" events within "timeframe" seconds).'
+     11 Rule: 554 (level 5) -> 'File added to the system.'
+

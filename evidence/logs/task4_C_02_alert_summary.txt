@@ -1,0 +1,6 @@
+count  first     last        rule lvl  agent         source                     description
+   17  02:23:31  02:23:32     554   5  292e8dd68617  syscheck                   File added to the system.
+    1  02:23:32  02:23:32  100100  12  292e8dd68617  syscheck                   Ransomware-like behavior: burst of file-added syscheck events detected (more than "frequency" events within "timeframe" seconds).
+    1  02:23:32  02:23:32  100101  14  292e8dd68617  syscheck                   Ransomware detonation confirmed: files renamed to *.locked.
+    7  02:23:32  02:23:32     550   7  292e8dd68617  syscheck                   Integrity checksum changed.
+    4  02:23:32  02:23:32     553   7  292e8dd68617  syscheck                   File deleted.

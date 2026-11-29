@@ -1,0 +1,16 @@
+host$ cat .env
+# define environment variables here
+WAZUH_MANAGER=wazuh-manager
+
+host$ docker compose up -d
+ Container attacker Running 
+ Container wazuh-manager Running 
+ Container web-server Recreate 
+ Container client-workstation Recreate 
+ Container web-server Recreated 
+ Container client-workstation Recreated 
+ Container web-server Starting 
+ Container client-workstation Starting 
+ Container web-server Started 
+ Container client-workstation Started 
+

@@ -1,0 +1,54 @@
+root@client-workstation:/# sed -n '/<syscheck>/,/<\/syscheck>/p' /var/ossec/etc/ossec.conf | head -20
+  <syscheck>
+    <disabled>no</disabled>
+
+    <!-- Frequency that syscheck is executed default every 12 hours -->
+    <frequency>43200</frequency>
+
+    <scan_on_start>yes</scan_on_start>
+
+    <!-- Directories to check  (perform all possible verifications) -->
+    <directories>/etc,/usr/bin,/usr/sbin</directories>
+    <directories>/bin,/sbin,/boot</directories>
+
+    <!-- SIEM lab Task 2: real-time FIM of the sensitive-files folder -->
+    <directories realtime="yes" check_all="yes">
+      /home/student/Documents/sensitive-files
+    </directories>
+
+    <!-- Files/directories to ignore -->
+    <ignore>/etc/mtab</ignore>
+    <ignore>/etc/hosts.deny</ignore>
+
+root@client-workstation:/# /var/ossec/bin/wazuh-control restart
+Killing wazuh-modulesd... 
+Killing wazuh-logcollector... 
+Killing wazuh-syscheckd... 
+Killing wazuh-agentd... 
+Killing wazuh-execd... 
+Process wazuh-modulesd couldn't be terminated. It will be killed.
+Wazuh v4.14.10 Stopped
+Starting Wazuh v4.14.10...
+Started wazuh-execd...
+Started wazuh-agentd...
+Started wazuh-syscheckd...
+Started wazuh-logcollector...
+Started wazuh-modulesd...
+Completed.
+
+root@client-workstation:/# grep -iE 'sensitive-files|real.?time' /var/ossec/logs/ossec.log | tail -4
+', with options 'size | permissions | owner | group | mtime | inode | hash_md5 | hash_sha1 | hash_sha256 | realtime'.
+2026/11/29 02:07:59 wazuh-syscheckd: INFO: (6016): Directory set for real time monitoring: '
+      /home/student/Documents/sensitive-files
+2026/11/29 02:07:59 wazuh-syscheckd: INFO: (6012): Real-time file integrity monitoring started.
+
+root@client-workstation:/# ls -la /home/student/Documents/sensitive-files
+total 28
+drwxr-xr-x 1 student student 4096 Nov 29 02:03 .
+drwxr-xr-x 1 student student 4096 Nov 29 02:03 ..
+-rw-r--r-- 1 student student  241 Nov 29 02:03 admin_credentials.txt
+-rw-r--r-- 1 student student  218 Nov 29 02:03 board_minutes_q4.docx
+-rw-r--r-- 1 student student  362 Nov 29 02:03 customers_pii.csv
+-rw-r--r-- 1 student student  195 Nov 29 02:03 network_diagram.txt
+-rw-r--r-- 1 student student  229 Nov 29 02:03 payroll_2026.csv
+

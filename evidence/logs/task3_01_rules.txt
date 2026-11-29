@@ -1,0 +1,44 @@
+root@wazuh-manager:/# sed -n '/<group/,$p' /var/ossec/etc/rules/local_rules.xml
+<group name="ransomware,syscheck,">
+
+  <!-- Primary rule: correlated burst of syscheck file-add events -->
+  <rule id="100100" level="12" frequency="10" timeframe="60">
+    <if_matched_sid>554</if_matched_sid>
+    <description>Ransomware-like behavior: burst of file-added syscheck events detected (more than "frequency" events within "timeframe" seconds).</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+  </rule>
+
+  <!-- Sharper signal: burst of events whose path ends in the ransomware's
+       ".locked" extension. Same two tweakable parameters. -->
+  <rule id="100101" level="14" frequency="5" timeframe="60">
+    <if_matched_sid>554</if_matched_sid>
+    <regex>\.locked</regex>
+    <description>Ransomware detonation confirmed: files renamed to *.locked.</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+  </rule>
+
+</group>
+
+root@wazuh-manager:/# grep -B1 -A3 'rule id="55[034]"' /var/ossec/ruleset/rules/0015-ossec_rules.xml
+
+  <rule id="550" level="7">
+    <category>ossec</category>
+    <decoded_as>syscheck_integrity_changed</decoded_as>
+    <description>Integrity checksum changed.</description>
+--
+
+  <rule id="553" level="7">
+    <category>ossec</category>
+    <decoded_as>syscheck_deleted</decoded_as>
+    <description>File deleted.</description>
+--
+
+  <rule id="554" level="5">
+    <category>ossec</category>
+    <decoded_as>syscheck_new_entry</decoded_as>
+    <description>File added to the system.</description>
+

@@ -1,0 +1,30 @@
+host$ cat .env
+# define environment variables here
+
+host$ docker compose up -d
+ Network siem-lab_default Creating 
+ Network siem-lab_default Created 
+ Container attacker Creating 
+ Container wazuh-manager Creating 
+ Container attacker Created 
+ Container wazuh-manager Created 
+ Container web-server Creating 
+ Container client-workstation Creating 
+ Container client-workstation Created 
+ Container web-server Created 
+ Container attacker Starting 
+ Container wazuh-manager Starting 
+ Container attacker Started 
+ Container wazuh-manager Started 
+ Container web-server Starting 
+ Container client-workstation Starting 
+ Container web-server Started 
+ Container client-workstation Started 
+
+host$ docker compose ps
+NAME                 IMAGE                                COMMAND            SERVICE              CREATED              STATUS              PORTS
+attacker             siem-lab/attacker:latest             "sleep infinity"   attacker             About a minute ago   Up About a minute   
+client-workstation   siem-lab/client-workstation:latest   "/entrypoint.sh"   client-workstation   About a minute ago   Up About a minute   
+wazuh-manager        siem-lab/wazuh-manager:4.14.10       "/init"            wazuh-manager        About a minute ago   Up About a minute   127.0.0.20:1514-1515->1514-1515/tcp, 1516/tcp, 514/udp, 127.0.0.20:8080->8080/tcp, 55000/tcp
+web-server           siem-lab/web-server:latest           "/entrypoint.sh"   web-server           About a minute ago   Up About a minute   127.0.0.21:80->80/tcp, 127.0.0.21:2222->22/tcp
+

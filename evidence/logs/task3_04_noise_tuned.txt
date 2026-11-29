@@ -1,0 +1,6 @@
+root@client-workstation:/# for i in $(seq 1 12); do echo report $i > /tmp/backup/q4_report_$i.txt; done; cp /tmp/backup/q4_*.txt /home/student/Documents/sensitive-files/ && ls /home/student/Documents/sensitive-files | wc -l
+17
+
+root@wazuh-manager:/# tail -n +39 /var/ossec/logs/alerts/alerts.json | grep -oE '"rule":\{"level":[0-9]+,"description":"[^"]*","id":"[0-9]+"' | sort | uniq -c
+     12 "rule":{"level":5,"description":"File added to the system.","id":"554"
+

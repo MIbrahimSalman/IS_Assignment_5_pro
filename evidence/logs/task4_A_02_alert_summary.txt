@@ -1,0 +1,8 @@
+count  first     last        rule lvl  agent         source                     description
+    4  02:12:45  02:12:45    5503   5  b09debdd575e  /var/log/auth.log          PAM: User login failed.
+   18  02:12:49  02:13:01    5760   5  b09debdd575e  /var/log/auth.log          sshd: authentication failed.
+    1  02:12:51  02:12:51    5763  10  b09debdd575e  /var/log/auth.log          sshd: brute force trying to get access to the system. Authentication failed.
+    1  02:12:59  02:12:59    5502   3  b09debdd575e  /var/log/auth.log          PAM: Login session closed.
+    1  02:12:59  02:12:59   40112  12  b09debdd575e  /var/log/auth.log          Multiple authentication failures followed by a success.
+    1  02:12:59  02:12:59    5501   3  b09debdd575e  /var/log/auth.log          PAM: Login session opened.
+    3  02:13:01  02:13:01    2502  10  b09debdd575e  /var/log/auth.log          syslog: User missed the password more than one time

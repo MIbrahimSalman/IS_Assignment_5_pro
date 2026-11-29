@@ -1,0 +1,13 @@
+host$ docker exec wazuh-manager /var/ossec/bin/agent-control -l
+OCI runtime exec failed: exec failed: unable to start container process: exec: "/var/ossec/bin/agent-control": stat /var/ossec/bin/agent-control: no such file or directory
+
+host$ docker exec wazuh-manager /var/ossec/bin/agent_control -l
+
+Wazuh agent_control. List of available agents:
+   ID: 000, Name: 14fc2fff57ae (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: b09debdd575e, IP: any, Active
+   ID: 002, Name: 292e8dd68617, IP: any, Active
+
+List of agentless devices:
+
+

@@ -1,0 +1,97 @@
+root@client-workstation:/# /usr/local/bin/detonate_ransomware.sh
+[detonate] 1/4 staging files...
+[detonate] 2/4 simulating mass file staging (unique per run)...
+[detonate] 3/4 'encrypting' original files -> *.locked ...
+[detonate] 4/4 dropping ransom note...
+[detonate] done. Files:
+.enc_1795918580_1.locked
+.enc_1795918580_10.locked
+.enc_1795918580_11.locked
+.enc_1795918580_12.locked
+.enc_1795918580_13.locked
+.enc_1795918580_14.locked
+.enc_1795918580_15.locked
+.enc_1795918580_2.locked
+.enc_1795918580_3.locked
+.enc_1795918580_4.locked
+.enc_1795918580_5.locked
+.enc_1795918580_6.locked
+.enc_1795918580_7.locked
+.enc_1795918580_8.locked
+.enc_1795918580_9.locked
+.enc_1795918677_1.locked
+.enc_1795918677_10.locked
+.enc_1795918677_11.locked
+.enc_1795918677_12.locked
+.enc_1795918677_13.locked
+.enc_1795918677_14.locked
+.enc_1795918677_15.locked
+.enc_1795918677_2.locked
+.enc_1795918677_3.locked
+.enc_1795918677_4.locked
+.enc_1795918677_5.locked
+.enc_1795918677_6.locked
+.enc_1795918677_7.locked
+.enc_1795918677_8.locked
+.enc_1795918677_9.locked
+.enc_1795918827_1.locked
+.enc_1795918827_10.locked
+.enc_1795918827_11.locked
+.enc_1795918827_12.locked
+.enc_1795918827_13.locked
+.enc_1795918827_14.locked
+.enc_1795918827_15.locked
+.enc_1795918827_2.locked
+.enc_1795918827_3.locked
+.enc_1795918827_4.locked
+.enc_1795918827_5.locked
+.enc_1795918827_6.locked
+.enc_1795918827_7.locked
+.enc_1795918827_8.locked
+.enc_1795918827_9.locked
+.enc_1795918965_1.locked
+.enc_1795918965_10.locked
+.enc_1795918965_11.locked
+.enc_1795918965_12.locked
+.enc_1795918965_13.locked
+.enc_1795918965_14.locked
+.enc_1795918965_15.locked
+.enc_1795918965_2.locked
+.enc_1795918965_3.locked
+.enc_1795918965_4.locked
+.enc_1795918965_5.locked
+.enc_1795918965_6.locked
+.enc_1795918965_7.locked
+.enc_1795918965_8.locked
+.enc_1795918965_9.locked
+.enc_1795919011_1.locked
+.enc_1795919011_10.locked
+.enc_1795919011_11.locked
+.enc_1795919011_12.locked
+.enc_1795919011_13.locked
+.enc_1795919011_14.locked
+.enc_1795919011_15.locked
+.enc_1795919011_2.locked
+.enc_1795919011_3.locked
+.enc_1795919011_4.locked
+.enc_1795919011_5.locked
+.enc_1795919011_6.locked
+.enc_1795919011_7.locked
+.enc_1795919011_8.locked
+.enc_1795919011_9.locked
+README_RESTORE.txt
+README_RESTORE.txt.locked
+admin_credentials.txt.locked
+board_minutes_q4.docx.locked
+customers_pii.csv.locked
+network_diagram.txt.locked
+payroll_2026.csv.locked
+
+root@client-workstation:/# cat /home/student/Documents/sensitive-files/README_RESTORE.txt
+=== YOUR FILES HAVE BEEN ENCRYPTED ===
+
+Send 0.5 BTC to bc1q-example-not-real-address-hh0001 and
+email restore@siem-lab.example for your decryption key.
+
+Do not attempt to restore files yourself.
+

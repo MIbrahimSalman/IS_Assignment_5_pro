@@ -1,0 +1,9 @@
+root@wazuh-manager:/# grep -n -A2 '<rule id="1001' /var/ossec/etc/rules/local_rules.xml
+27:  <rule id="100100" level="12" frequency="13" timeframe="10">
+28-    <if_matched_sid>554</if_matched_sid>
+29-    <description>Ransomware-like behavior: burst of file-added syscheck events detected (more than "frequency" events within "timeframe" seconds).</description>
+--
+37:  <rule id="100101" level="14" frequency="15" timeframe="10">
+38-    <if_matched_sid>554</if_matched_sid>
+39-    <regex>\.locked</regex>
+

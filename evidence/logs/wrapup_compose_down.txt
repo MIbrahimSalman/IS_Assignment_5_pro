@@ -1,0 +1,23 @@
+host$ docker compose down
+ Container web-server Stopping 
+ Container attacker Stopping 
+ Container client-workstation Stopping 
+ Container web-server Stopped 
+ Container web-server Removing 
+ Container web-server Removed 
+ Container attacker Stopped 
+ Container attacker Removing 
+ Container attacker Removed 
+ Container client-workstation Stopped 
+ Container client-workstation Removing 
+ Container client-workstation Removed 
+ Container wazuh-manager Stopping 
+ Container wazuh-manager Stopped 
+ Container wazuh-manager Removing 
+ Container wazuh-manager Removed 
+ Network siem-lab_default Removing 
+ Network siem-lab_default Removed 
+
+host$ docker compose ps
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+

@@ -1,0 +1,20 @@
+root@wazuh-manager:/# grep -B2 -A6 -E 'Rule: (100100|100101) ' /var/ossec/logs/alerts/alerts.log | tail -18 | cut -c1-170
+2026 Nov 29 02:23:32 (292e8dd68617) any->syscheck
+Rule: 100100 (level 12) -> 'Ransomware-like behavior: burst of file-added syscheck events detected (more than "frequency" events within "timeframe" seconds).'
+File '/home/student/Documents/sensitive-files/.enc_1795919011_15.locked' added
+Mode: realtime
+
+Attributes:
+ - Size: 2048
+ - Permissions: rw-rw-rw-
+--
+** Alert 1795919012.241010: mail  - ransomware,syscheck,
+2026 Nov 29 02:23:32 (292e8dd68617) any->syscheck
+Rule: 100101 (level 14) -> 'Ransomware detonation confirmed: files renamed to *.locked.'
+File '/home/student/Documents/sensitive-files/.enc_1795919011_7.locked' added
+Mode: realtime
+
+Attributes:
+ - Size: 2048
+ - Permissions: rw-rw-rw-
+

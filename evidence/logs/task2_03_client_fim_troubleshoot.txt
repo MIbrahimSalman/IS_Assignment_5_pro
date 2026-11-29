@@ -1,0 +1,47 @@
+root@client-workstation:/# grep -A2 '(6016)' /var/ossec/logs/ossec.log | tail -3 | cat -A | cut -c1-110
+2026/11/29 02:07:59 wazuh-syscheckd: INFO: (6016): Directory set for real time monitoring: '$
+      /home/student/Documents/sensitive-files$
+'.$
+
+root@wazuh-manager:/# grep -c 'Rule: 55[034]' /var/ossec/logs/alerts/alerts.log
+0
+
+root@client-workstation:/# grep -n 'sensitive-files' /var/ossec/etc/ossec.conf
+112:    <!-- SIEM lab Task 2: real-time FIM of the sensitive-files folder -->
+113:    <directories realtime="yes" check_all="yes">/home/student/Documents/sensitive-files</directories>
+
+root@client-workstation:/# /var/ossec/bin/wazuh-control restart
+Killing wazuh-modulesd... 
+Killing wazuh-logcollector... 
+Killing wazuh-syscheckd... 
+Killing wazuh-agentd... 
+Killing wazuh-execd... 
+Process wazuh-modulesd couldn't be terminated. It will be killed.
+Wazuh v4.14.10 Stopped
+Starting Wazuh v4.14.10...
+Started wazuh-execd...
+Started wazuh-agentd...
+Started wazuh-syscheckd...
+Started wazuh-logcollector...
+Started wazuh-modulesd...
+Completed.
+
+root@client-workstation:/# grep -E '\(60(08|09|12|16)\)' /var/ossec/logs/ossec.log | tail -4
+2026/11/29 02:09:52 wazuh-syscheckd: INFO: (6016): Directory set for real time monitoring: '/home/student/Documents/sensitive-files'.
+2026/11/29 02:09:52 wazuh-syscheckd: INFO: (6008): File integrity monitoring scan started.
+2026/11/29 02:09:52 wazuh-syscheckd: INFO: (6009): File integrity monitoring scan ended.
+2026/11/29 02:09:52 wazuh-syscheckd: INFO: (6012): Real-time file integrity monitoring started.
+
+root@wazuh-manager:/# grep -A4 'Rule: 55[034]' /var/ossec/logs/alerts/alerts.log | tail -12
+Rule: 553 (level 7) -> 'File deleted.'
+File '/home/student/Documents/sensitive-files/fim_probe.txt' deleted
+Mode: realtime
+
+Attributes:
+--
+Rule: 553 (level 7) -> 'File deleted.'
+File '/home/student/Documents/sensitive-files/fim_probe2.txt' deleted
+Mode: realtime
+
+Attributes:
+

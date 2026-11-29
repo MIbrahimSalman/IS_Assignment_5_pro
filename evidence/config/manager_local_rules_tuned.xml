@@ -1,0 +1,46 @@
+<!--
+  SIEM lab — local rules for the wazuh manager.
+
+  This file contains the ready-made RANSOMWARE rule
+
+  How it works
+  ============
+  Wazuh's file integrity monitoring (syscheck) emits one alert per changed
+  file. The interesting stock rule IDs are:
+      550  "Integrity checksum changed"   (file modified)
+      553  "File deleted"
+      554  "File added"
+
+  A ransomware detonation produces a burst of these events in a very short
+  time window — far more than any normal user or backup job would produce.
+  This rule correlates them using Wazuh's "frequency" (event correlation)
+  option:
+
+      frequency  -> the rule fires once MORE THAN this many matching events
+                    are seen (i.e. it needs frequency+1 events total)
+      timeframe  -> the correlation window in seconds (event must occur
+                    within this many seconds of each other)
+-->
+<group name="ransomware,syscheck,">
+
+  <!-- Primary rule: correlated burst of syscheck file-add events -->
+  <rule id="100100" level="12" frequency="13" timeframe="10">
+    <if_matched_sid>554</if_matched_sid>
+    <description>Ransomware-like behavior: burst of file-added syscheck events detected (more than "frequency" events within "timeframe" seconds).</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+  </rule>
+
+  <!-- Sharper signal: burst of events whose path ends in the ransomware's
+       ".locked" extension. Same two tweakable parameters. -->
+  <rule id="100101" level="14" frequency="15" timeframe="10">
+    <if_matched_sid>554</if_matched_sid>
+    <regex>\.locked</regex>
+    <description>Ransomware detonation confirmed: files renamed to *.locked.</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+  </rule>
+
+</group>

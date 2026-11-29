@@ -1,0 +1,41 @@
+root@wazuh-manager:/# grep -B2 -A5 -E 'Rule: (31103|31152) ' /var/ossec/logs/alerts/alerts.log | cut -c1-170 | head -30
+** Alert 1795918523.58473: - web,accesslog,attack,sql_injection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7
+2026 Nov 29 02:15:23 (b09debdd575e) any->/var/log/nginx/access.log
+Rule: 31103 (level 7) -> 'SQL injection attempt.'
+Src IP: 172.18.0.2
+172.18.0.2 - - [29/Nov/2026:02:15:22 +0000] "GET /rest/products/search?q=1'%20UNION%20SELECT%20id,email,password%20FROM%20Users-- HTTP/1.1" 500 994 "-" "curl/8.5.0"
+
+** Alert 1795918523.58999: - web,accesslog,attack,sql_injection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7
+2026 Nov 29 02:15:23 (b09debdd575e) any->/var/log/nginx/access.log
+Rule: 31103 (level 7) -> 'SQL injection attempt.'
+Src IP: 172.18.0.2
+172.18.0.2 - - [29/Nov/2026:02:15:22 +0000] "GET /rest/products/search?q=1'%20UNION%20SELECT%20NULL-- HTTP/1.1" 500 994 "-" "curl/8.5.0"
+
+** Alert 1795918523.59497: - web,accesslog,system_error,
+2026 Nov 29 02:15:23 (b09debdd575e) any->/var/log/nginx/access.log
+--
+** Alert 1795918526.75245: - web,accesslog,attack,sql_injection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7
+2026 Nov 29 02:15:26 (b09debdd575e) any->/var/log/nginx/access.log
+Rule: 31103 (level 7) -> 'SQL injection attempt.'
+Src IP: 172.18.0.2
+172.18.0.2 - - [29/Nov/2026:02:15:24 +0000] "GET /rest/products/search?q=1%27%29%20AND%208377%3D%28SELECT%20UPPER%28XMLType%28CHR%2860%29%7C%7CCHR%2858%29%7C%7CCHR%28113%
+
+** Alert 1795918526.76176: - web,accesslog,attack,sql_injection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7
+2026 Nov 29 02:15:26 (b09debdd575e) any->/var/log/nginx/access.log
+Rule: 31103 (level 7) -> 'SQL injection attempt.'
+Src IP: 172.18.0.2
+172.18.0.2 - - [29/Nov/2026:02:15:24 +0000] "GET /rest/products/search?q=1%27%20AND%208377%3D%28SELECT%20UPPER%28XMLType%28CHR%2860%29%7C%7CCHR%2858%29%7C%7CCHR%28113%29%
+
+** Alert 1795918526.77101: - web,accesslog,attack,sqlinjection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,
+2026 Nov 29 02:15:26 (b09debdd575e) any->/var/log/nginx/access.log
+--
+
+root@wazuh-manager:/# grep -B2 -A4 -E 'Rule: 31152 ' /var/ossec/logs/alerts/alerts.log | cut -c1-170
+** Alert 1795918526.85760: - web,accesslog,attack,sql_injection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7
+2026 Nov 29 02:15:26 (b09debdd575e) any->/var/log/nginx/access.log
+Rule: 31152 (level 10) -> 'Multiple SQL injection attempts from same source ip.'
+Src IP: 172.18.0.2
+172.18.0.2 - - [29/Nov/2026:02:15:24 +0000] "GET /rest/products/search?q=1%27%20AND%20%28SELECT%203611%20FROM%20%28SELECT%28SLEEP%282%29%29%29Ehks%29%20AND%20%27LUvq%27%3
+172.18.0.2 - - [29/Nov/2026:02:15:24 +0000] "GET /rest/products/search?q=1%27%29%20AND%20%28SELECT%203611%20FROM%20%28SELECT%28SLEEP%282%29%29%29Ehks%29%20AND%20%28%27lXm
+172.18.0.2 - - [29/Nov/2026:02:15:24 +0000] "GET /rest/products/search?q=1%27%3BSELECT%20DBMS_PIPE.RECEIVE_MESSAGE%28CHR%2877%29%7C%7CCHR%2867%29%7C%7CCHR%2881%29%7C%7CCH
+
