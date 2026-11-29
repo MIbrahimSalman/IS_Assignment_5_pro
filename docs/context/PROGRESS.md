@@ -41,7 +41,7 @@ Status legend: [x] done · [~] in progress · [ ] todo
       Every page checked visually; completeness check of all task commands/facts passed.
 
 ## If continuing later
-- Fill in the `\TODO{...}` placeholders on the title page (name, student ID, course, date) and recompile.
+- Title page filled in: Mohammad Ibrahim Salman, roll number 23L-0723, course Information Security (date row removed on request).
 - Rebuild figures: `bash report/scripts/build_figures.sh`; compile: `cd report && pdflatex main.tex` (3 times).
 - To re-run the lab in a cloud sandbox, see the environment workarounds in FINDINGS.md.
 
